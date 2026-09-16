@@ -1,22 +1,47 @@
 package pe.edu.unasam.app.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.math.BigDecimal;
 
 @Entity
+@Table(name = "productos")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "productos")
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+
 public class Productos {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idProducto;
+    @Column(name = "idproducto")
+    @EqualsAndHashCode.Include
+    private Long id;
+
+    @Column(name = "nombre_producto", nullable = false, length = 100)
     private String nombreProducto;
-    private Double precioCompra;
-    private Double precioVenta;
+
+    @Column(name = "precio_compra", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precioCompra;
+
+    @Column(name = "precio_venta", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precioVenta;
+
+    @Column(name = "stock_minimo", nullable = false)
     private Integer stockMinimo;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_categoria_producto", nullable = false)
+    private CategoriaProductos categoriaProducto;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_idestado_producto", nullable = false)
+    private EstadoProducto estadoProducto;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_idcalidad_producto", nullable = false)
+    private CalidadProducto calidadProducto;
 }
