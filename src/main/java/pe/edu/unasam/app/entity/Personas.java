@@ -13,7 +13,9 @@ import lombok.NoArgsConstructor;
 public class Personas {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-
+    private Long idTercero;
+    private String dni;
+    private String apellidoPaterno;
+    private String apellidoMaterno;
+    private String nombres;
 }
