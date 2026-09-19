@@ -13,6 +13,11 @@ import lombok.NoArgsConstructor;
 public class CategoriaProductos {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idCategoriaProducto;
+    @Column(name = "idcategoria_producto", nullable = false)
+    private Integer idCategoriaProducto;
+
+    @Column(name = "categoria_producto", nullable = false)
     private String categoriaProducto;
+
+
 }

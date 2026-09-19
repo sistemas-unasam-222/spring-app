@@ -1,0 +1,21 @@
+package pe.edu.unasam.app.dto.response;
+
+
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+
+public class UsuariosResponseDTO {
+
+    private Long idtercero;
+    private String usuario;
+    private String correo;
+    private String nombreCompleto;
+    private String rol;
+
+}
+

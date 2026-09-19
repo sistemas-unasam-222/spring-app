@@ -9,10 +9,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "personas")
+@Table(name = "calidad_producto")
 public class CalidadProducto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idCalidadProducto;
+    @Column(name = "idcalidad_producto", nullable = false)
+    private Integer idCalidadProducto;
+
+    @Column(name = "calidad_producto", nullable = false)
     private String CalidadProducto;
 }

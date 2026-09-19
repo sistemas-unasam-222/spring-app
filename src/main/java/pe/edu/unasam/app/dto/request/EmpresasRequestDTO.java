@@ -1,0 +1,38 @@
+package pe.edu.unasam.app.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class EmpresasRequestDTO {
+
+    @NotBlank(message = "El correo es obligatorio")
+    @Email(message = "El correo debe tener un formato válido")
+    @Size(max = 120)
+    private String correo;
+
+    @NotBlank(message = "El celular es obligatorio")
+    @Pattern(regexp = "\\d{9}", message = "El celular debe tener 9 dígitos")
+    private String celular;
+
+    @NotBlank(message = "La dirección es obligatoria")
+    @Size(max = 200)
+    private String direccion;
+
+    @NotBlank(message = "El RUC es obligatorio")
+    @Pattern(regexp = "\\d{11}", message = "El RUC debe tener 11 dígitos")
+    private String ruc;
+
+    @NotBlank(message = "La razón social es obligatoria")
+    @Size(max = 85)
+    private String razonSocial;
+
+}
+

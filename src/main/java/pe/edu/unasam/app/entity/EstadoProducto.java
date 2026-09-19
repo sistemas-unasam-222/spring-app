@@ -11,8 +11,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Table(name = "estado_producto")
 public class EstadoProducto {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idEstadoProducto;
+    @Column(name = "idestado_producto", nullable = false)
+    private Integer idEstadoProducto;
+
+    @Column(name = "estado_producto", nullable = false)
     private String estadoProducto;
 }
