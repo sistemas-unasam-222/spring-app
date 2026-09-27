@@ -1,19 +1,24 @@
 package pe.edu.unasam.app.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
-@Data
+@Table(name = "cargos")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "cargos")
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Cargos {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idCargo;
+    @Column(name = "idcarog")
+    @EqualsAndHashCode.Include
+    private Integer idCargo;
+
+    @Column(name = "cargo", nullable = false)
     private String cargo;
 
 }

@@ -216,6 +216,7 @@ public class TercerosServiceImpl implements TerceroService {
                 .idtercero(empresas.getIdtercero())
                 .correo(empresas.getCorreo())
                 .celular(empresas.getCelular())
+                .direccion(empresas.getDireccion())
                 .ruc(empresas.getRuc())
                 .razonSocial(empresas.getRazonSocial())
                 .build();
