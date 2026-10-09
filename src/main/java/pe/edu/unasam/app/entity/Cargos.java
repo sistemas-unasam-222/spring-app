@@ -14,7 +14,7 @@ import lombok.*;
 public class Cargos {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "idcarog")
+    @Column(name = "idcargo")
     @EqualsAndHashCode.Include
     private Integer idCargo;
 
