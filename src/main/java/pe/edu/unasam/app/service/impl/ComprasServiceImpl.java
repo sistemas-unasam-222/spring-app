@@ -70,9 +70,8 @@ public class ComprasServiceImpl implements ComprasService {
             detalles.add(detalle);
             subTotal = subTotal.add(totalLinea);
 
-            // 🔑 Actualizar stock y precio de compra del producto
             producto.incrementarStock(d.getCantidad());
-            producto.setPrecioCompra(d.getPrecioUnitario()); // último precio pagado
+            producto.setPrecioCompra(d.getPrecioUnitario());
             productosRepository.save(producto);
         }
 

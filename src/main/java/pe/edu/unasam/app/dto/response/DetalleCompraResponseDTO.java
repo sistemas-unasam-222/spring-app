@@ -8,11 +8,14 @@ import java.math.BigDecimal;
 public class DetalleCompraResponseDTO {
 
     private Long iddetalleCompra;
-    private Long idProducto;
+
+    // 🔑 CAMBIO: String
+    private String idProducto;
+
     private String nombreProducto;
     private Integer cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal total;
-    private Integer stockActualDespues;  // stock después de la compra
+    private Integer stockActualDespues; // stock después de la compra
 }
 

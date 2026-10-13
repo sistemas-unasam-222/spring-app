@@ -11,11 +11,11 @@ import java.util.Optional;
 public interface ProductosService {
 
     ProductosResponseDTO registrar(ProductosRequestDTO dto);
-    ProductosResponseDTO obtener(Long id);
+    ProductosResponseDTO obtener(String id);              // 🔑 String
     List<ProductosResponseDTO> listar();
     List<ProductosResponseDTO> listarConStockBajo();
-    ProductosResponseDTO actualizar(Long id, ProductosUpdateRequestDTO dto);
-    void eliminar(Long id);
+    ProductosResponseDTO actualizar(String id, ProductosUpdateRequestDTO dto); // 🔑 String
+    void eliminar(String id);
 }
 
 

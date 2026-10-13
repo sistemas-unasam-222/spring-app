@@ -33,6 +33,11 @@ public class ProductosServiceImpl implements ProductosService {
 
     @Override
     public ProductosResponseDTO registrar(ProductosRequestDTO dto) {
+
+        // 🔑 Validar ID duplicado
+        if (productosRepository.existsByIdproducto(dto.getIdproducto()))
+            throw new RecursoDuplicadoExeption("Ya existe un producto con ID: " + dto.getIdproducto());
+
         if (productosRepository.existsByNombreProducto(dto.getNombreProducto()))
             throw new RecursoDuplicadoExeption("Ya existe un producto con nombre: " + dto.getNombreProducto());
 
@@ -44,6 +49,7 @@ public class ProductosServiceImpl implements ProductosService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Calidad no encontrada"));
 
         Productos p = Productos.builder()
+                .idproducto(dto.getIdproducto())    // 🔑 el cliente lo provee
                 .nombreProducto(dto.getNombreProducto())
                 .precioCompra(dto.getPrecioCompra())
                 .precioVenta(dto.getPrecioVenta())
@@ -58,7 +64,7 @@ public class ProductosServiceImpl implements ProductosService {
     }
 
     @Override
-    public ProductosResponseDTO obtener(Long id) {
+    public ProductosResponseDTO obtener(String id) {   // 🔑 String
         return toResponse(productosRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + id)));
     }
@@ -75,7 +81,7 @@ public class ProductosServiceImpl implements ProductosService {
     }
 
     @Override
-    public ProductosResponseDTO actualizar(Long id, ProductosUpdateRequestDTO dto) {
+    public ProductosResponseDTO actualizar(String id, ProductosUpdateRequestDTO dto) {  // 🔑 String
         Productos p = productosRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + id));
 
@@ -106,15 +112,13 @@ public class ProductosServiceImpl implements ProductosService {
     }
 
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(String id) {   // 🔑 String
         if (!productosRepository.existsById(id))
             throw new RecursoNoEncontradoExeption("Producto no encontrado: " + id);
         productosRepository.deleteById(id);
     }
 
-    // ============================================================
-    // MAPPER
-    // ============================================================
+    // Mapper
     private ProductosResponseDTO toResponse(Productos p) {
         boolean alerta = p.necesitaReposicion();
         return ProductosResponseDTO.builder()
