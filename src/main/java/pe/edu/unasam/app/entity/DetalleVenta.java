@@ -24,8 +24,7 @@ public class DetalleVenta {
     @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioUnitario;
 
-    // IMPORTANTE: insertable = false, updatable = false porque tu BD lo calcula sola con GENERATED ALWAYS
-    @Column(name = "total", insertable = false, updatable = false)
+    @Column(name = "total", nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 
     @ManyToOne(fetch = FetchType.LAZY)

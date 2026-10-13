@@ -56,7 +56,7 @@ public class VentasServiceImpl implements VentasService {
 
         // 3. Procesar Detalles y Actualizar Inventario (Stock)
         for (DetalleVentaRequestDTO detReq : request.getDetalles()) {
-            Productos producto = productoRepository.findById(Long.valueOf(detReq.getIdProducto()))
+            Productos producto = productoRepository.findById(detReq.getIdProducto())
                     .orElseThrow(() -> new RuntimeException("Producto " + detReq.getIdProducto() + " no encontrado"));
 
             // Validamos únicamente si el stock alcanza según tu constraint SQL (chk_stock_positivo)
@@ -76,6 +76,10 @@ public class VentasServiceImpl implements VentasService {
 
             // Calculamos el subtotal del detalle para la suma global
             BigDecimal totalDetalle = producto.getPrecioVenta().multiply(new BigDecimal(detReq.getCantidad()));
+
+            // 🟢 SOLUCIÓN AÑADIDA AQUÍ: Pasamos el total calculado al detalle para que MySQL no se queje
+            detalle.setTotal(totalDetalle);
+
             totalVenta = totalVenta.add(totalDetalle);
 
             nuevaVenta.addDetalle(detalle);
@@ -128,7 +132,7 @@ public class VentasServiceImpl implements VentasService {
                         .nombreProducto(d.getProducto().getNombreProducto())
                         .cantidad(d.getCantidad())
                         .precioUnitario(d.getPrecioUnitario())
-                        .total(d.getPrecioUnitario().multiply(new BigDecimal(d.getCantidad()))) // Calculado para la respuesta
+                        .total(d.getTotal()) // 🟢 Ahora lee el total directamente del detalle guardado
                         .build())
                 .collect(Collectors.toList());
 
