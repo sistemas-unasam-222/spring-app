@@ -5,5 +5,5 @@ import org.springframework.stereotype.Repository;
 import pe.edu.unasam.app.entity.Proveedores;
 
 @Repository
-public interface ProveedoresRespository extends JpaRepository<Proveedores, Long> {
+public interface ProveedoresRepository extends JpaRepository<Proveedores, Long> {
 }

@@ -33,7 +33,7 @@ public class TercerosServiceImpl implements TerceroService {
     private final TipoEntidadRepository tipoEntidadRepository;
     private final ClientesRepository clientesRepository;
     private final ColaboradoresRepository colaboradoresRepository;
-    private final ProveedoresRespository proveedoresRespository;
+    private final ProveedoresRepository proveedoresRepository;
     private final UsuariosRespository usuariosRespository;
 
     private static final int ID_TIPO_NATURAL = 1;
@@ -184,7 +184,7 @@ public class TercerosServiceImpl implements TerceroService {
         colaboradoresRepository.findById(terceros.getIdtercero()).ifPresent(colaboradores ->
                 buil.esColaborador(true).fechaIngreso(colaboradores.getFechaIngreso()));
 
-        proveedoresRespository.findById(terceros.getIdtercero()).ifPresent(proveedores ->
+        proveedoresRepository.findById(terceros.getIdtercero()).ifPresent(proveedores ->
                 buil.esProveedor(true).paginaWeb(proveedores.getPaginaWeb()));
 
         usuariosRespository.findById(terceros.getIdtercero()).ifPresent(usuarios ->
