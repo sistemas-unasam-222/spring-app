@@ -14,7 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 
 
-@RequestMapping("/api/categoriaProductos")
+@RequestMapping("/api/categoria-roductos")
 public class CategoriaProductosController {
 
     private final CategoriaProductosService categoriaProductosService;
