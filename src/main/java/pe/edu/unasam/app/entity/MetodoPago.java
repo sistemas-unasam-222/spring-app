@@ -1,18 +1,24 @@
 package pe.edu.unasam.app.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
-@Data
+@Table(name = "metodo_pago")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "metodo_pago")
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class MetodoPago {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "idmetodo_pago")
+    @EqualsAndHashCode.Include
     private Long idMetodoPago;
+
+    @Column(name = "metodo_pago", nullable = false, unique = true, length = 45)
     private String metodoPago;
 }

@@ -2,10 +2,8 @@ package pe.edu.unasam.app.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "turno_caja")
@@ -15,20 +13,19 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-
 public class TurnoCaja {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idturno_caja")
     @EqualsAndHashCode.Include
-    private Long id;
+    private Long idTurnoCaja;
 
     @Column(name = "apertura", nullable = false)
-    private LocalDateTime apertura;
+    private OffsetDateTime apertura;
 
     @Column(name = "cierre")
-    private LocalDateTime cierre;
+    private OffsetDateTime cierre;
 
     @Column(name = "monto_inicial", nullable = false, precision = 10, scale = 2)
     private BigDecimal montoInicial;
@@ -42,11 +39,23 @@ public class TurnoCaja {
     @Column(name = "diferencia_arqueo", precision = 10, scale = 2)
     private BigDecimal diferenciaArqueo;
 
+    // Relación con Colaboradores
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcolaborador", nullable = false)
     private Colaboradores colaborador;
 
+    // Relación con Caja
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcaja", nullable = false)
-    private Cajas caja;
+    private Caja caja;
+
+    @PrePersist
+    protected void onCreate() {
+        if (apertura == null) {
+            apertura = OffsetDateTime.now();
+        }
+        if (montoInicial == null) {
+            montoInicial = BigDecimal.ZERO;
+        }
+    }
 }
