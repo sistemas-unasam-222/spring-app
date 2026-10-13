@@ -1,11 +1,8 @@
 package pe.edu.unasam.app.entity;
 
-
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
-
 
 @Entity
 @Table(name = "detalle_venta")
@@ -14,14 +11,12 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class DetalleVenta {
 
-public class DetalleVentas {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "iddetalle_venta")
-    @EqualsAndHashCode.Include
-    private Long id;
+    private Long idDetalleVenta;
 
     @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
@@ -29,7 +24,8 @@ public class DetalleVentas {
     @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioUnitario;
 
-    @Column(name = "total", nullable = false, precision = 10, scale = 2)
+    // IMPORTANTE: insertable = false, updatable = false porque tu BD lo calcula sola con GENERATED ALWAYS
+    @Column(name = "total", insertable = false, updatable = false)
     private BigDecimal total;
 
     @ManyToOne(fetch = FetchType.LAZY)

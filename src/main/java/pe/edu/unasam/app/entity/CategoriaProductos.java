@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "categoria_productos")
+@Table(name = "categoria_producto")
 public class CategoriaProductos {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

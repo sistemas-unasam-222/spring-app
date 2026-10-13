@@ -118,7 +118,7 @@ public class ProductosServiceImpl implements ProductosService {
     private ProductosResponseDTO toResponse(Productos p) {
         boolean alerta = p.necesitaReposicion();
         return ProductosResponseDTO.builder()
-                .idproducto(p.getIdproducto())
+                .idproducto(Long.valueOf(p.getIdproducto()))
                 .nombreProducto(p.getNombreProducto())
                 .precioCompra(p.getPrecioCompra())
                 .precioVenta(p.getPrecioVenta())

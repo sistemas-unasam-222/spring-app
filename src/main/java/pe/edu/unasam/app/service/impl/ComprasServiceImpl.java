@@ -139,7 +139,7 @@ public class ComprasServiceImpl implements ComprasService {
         Productos p = (Productos) Hibernate.unproxy(d.getProducto());
         return DetalleCompraResponseDTO.builder()
                 .iddetalleCompra(d.getIddetalleCompra())
-                .idProducto(p.getIdproducto())
+                .idProducto(Long.valueOf(p.getIdproducto()))
                 .nombreProducto(p.getNombreProducto())
                 .cantidad(d.getCantidad())
                 .precioUnitario(d.getPrecioUnitario())
