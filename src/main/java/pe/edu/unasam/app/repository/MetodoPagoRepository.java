@@ -1,10 +1,10 @@
 package pe.edu.unasam.app.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import pe.edu.unasam.app.entity.MetodoPago;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
 
-@Repository
 public interface MetodoPagoRepository extends JpaRepository<MetodoPago, Long> {
-
+    Optional<MetodoPago> findByMetodoPagoIgnoreCase(String metodoPago);
+    boolean existsByMetodoPagoIgnoreCase(String metodoPago);
 }

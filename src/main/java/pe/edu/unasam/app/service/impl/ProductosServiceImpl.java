@@ -54,7 +54,7 @@ public class ProductosServiceImpl implements ProductosService {
         producto.setStockActual(request.getStockActual());
         producto.setStockMinimo(request.getStockMinimo());
 
-        producto.setCategoriaProducto(categoria);
+        producto.setCategoriaProductos(categoria);
         producto.setEstadoProducto(estado);
         producto.setCalidadProducto(calidad);
 
@@ -113,7 +113,7 @@ public class ProductosServiceImpl implements ProductosService {
         productoExistente.setStockActual(request.getStockActual());
         productoExistente.setStockMinimo(request.getStockMinimo());
 
-        productoExistente.setCategoriaProducto(categoria);
+        productoExistente.setCategoriaProductos(categoria);
         productoExistente.setEstadoProducto(estado);
         productoExistente.setCalidadProducto(calidad);
 
@@ -134,7 +134,7 @@ public class ProductosServiceImpl implements ProductosService {
                 .stockActual(producto.getStockActual())
                 .stockMinimo(producto.getStockMinimo())
                 // Aplanamiento de catálogos
-                .categoria(producto.getCategoriaProducto().getCategoriaProducto())
+                .categoria(producto.getCategoriaProductos().getCategoriaProducto())
                 .estado(producto.getEstadoProducto().getEstadoProducto())
                 .calidad(producto.getCalidadProducto().getCalidadProducto())
                 .build();

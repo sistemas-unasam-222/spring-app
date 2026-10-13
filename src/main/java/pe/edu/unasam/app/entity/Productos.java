@@ -38,7 +38,7 @@ public class Productos {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_categoria_producto", nullable = false)
-    private CategoriaProductos categoriaProducto;
+    private CategoriaProductos categoriaProductos;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idestado_producto", nullable = false)

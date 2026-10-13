@@ -1,18 +1,24 @@
 package pe.edu.unasam.app.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
-@Data
+@Table(name = "tipo_comprobante")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "tipo_comprobante")
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TipoComprobante {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "idtipo_comprobante")
+    @EqualsAndHashCode.Include
     private Long idTipoComprobante;
+
+    @Column(name = "tipo_comprobante", nullable = false, unique = true, length = 45)
     private String tipoComprobante;
 }
