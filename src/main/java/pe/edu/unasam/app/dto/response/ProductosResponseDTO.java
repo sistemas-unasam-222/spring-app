@@ -1,27 +1,33 @@
 package pe.edu.unasam.app.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
 
 import java.math.BigDecimal;
 
-@Getter
-@Builder // Activa el patrón Builder para una construcción segura
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ProductosResponseDTO {
-
-    private String idProducto;
+    private Long idproducto;
     private String nombreProducto;
     private BigDecimal precioCompra;
     private BigDecimal precioVenta;
-    private Integer stockActual;
-    private Integer stockMinimo;
 
-    // Datos aplanados (En vez de mandar IDs, mandamos el texto listo para la UI de React)
-    private String categoria;
-    private String estado;
-    private String calidad;
+    private Integer stockMinimo;
+    private Integer stockActual;
+
+    private String categoriaProducto;
+    private Integer idCategoriaProducto;
+
+    private String estadoProducto;
+    private Integer idEstadoProducto;
+
+    private String calidadProducto;
+    private Integer idCalidadProducto;
+
+    // 🔔 campo calculado
+    private Boolean necesitaReposicion;
+    private String mensajeAlerta; // "Reponer", "OK"
+
 }
+

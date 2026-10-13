@@ -1,4 +1,4 @@
-package pe.edu.unasam.app.controller;
+    package pe.edu.unasam.app.controller;
 
 
 import lombok.RequiredArgsConstructor;
@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/tipoEntidad")
+@RequestMapping("/api/tipo-entidad")
 public class TipoEntidadController {
 
     private final TipoEntidadService tipoEntidadService;

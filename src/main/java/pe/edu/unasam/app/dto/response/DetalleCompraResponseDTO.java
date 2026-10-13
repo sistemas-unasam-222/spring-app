@@ -1,20 +1,18 @@
 package pe.edu.unasam.app.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 
-@Getter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class DetalleCompraResponseDTO {
-    private String idProducto;
+
+    private Long iddetalleCompra;
+    private Long idProducto;
     private String nombreProducto;
     private Integer cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal total;
+    private Integer stockActualDespues;  // stock después de la compra
 }
+

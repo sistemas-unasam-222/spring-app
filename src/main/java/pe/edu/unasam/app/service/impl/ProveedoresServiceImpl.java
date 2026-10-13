@@ -13,7 +13,7 @@ import pe.edu.unasam.app.entity.Proveedores;
 import pe.edu.unasam.app.entity.Terceros;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
-import pe.edu.unasam.app.repository.ProveedoresRespository;
+import pe.edu.unasam.app.repository.ProveedoresRepository;
 import pe.edu.unasam.app.repository.TercerosRespository;
 import pe.edu.unasam.app.service.ProveedoresService;
 
@@ -24,12 +24,12 @@ import java.util.List;
 @Transactional
 public class ProveedoresServiceImpl implements ProveedoresService {
 
-    private final ProveedoresRespository proveedoresRespository;
+    private final ProveedoresRepository proveedoresRepository;
     private final TercerosRespository tercerosRespository;
 
     @Override
     public ProveedoresResponseDTO registrar(ProveedoresRequestDTO proveedoresRequestDTO) {
-        if (proveedoresRespository.existsById(proveedoresRequestDTO.getIdtercero()))
+        if (proveedoresRepository.existsById(proveedoresRequestDTO.getIdtercero()))
             throw new RecursoDuplicadoExeption("El tercero ya es proveedor");
 
         Terceros terceros = tercerosRespository.findById(proveedoresRequestDTO.getIdtercero())
@@ -40,13 +40,13 @@ public class ProveedoresServiceImpl implements ProveedoresService {
                 .paginaWeb(proveedoresRequestDTO.getPaginaWeb())
                 .build();
 
-        return toResponseProveedores(proveedoresRespository.save(proveedores));
+        return toResponseProveedores(proveedoresRepository.save(proveedores));
     }
 
 
     @Override
     public ProveedoresResponseDTO obtener(Long idtercero) {
-        Proveedores proveedores = proveedoresRespository.findById(idtercero)
+        Proveedores proveedores = proveedoresRepository.findById(idtercero)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Proveedor no encontrado: " + idtercero));
         return toResponseProveedores(proveedores);
 
@@ -54,17 +54,17 @@ public class ProveedoresServiceImpl implements ProveedoresService {
 
     @Override
     public List<ProveedoresResponseDTO> listar() {
-        return proveedoresRespository.findAll().stream().map(this::toResponseProveedores).toList();
+        return proveedoresRepository.findAll().stream().map(this::toResponseProveedores).toList();
     }
 
     @Override
     public ProveedoresResponseDTO actualizar(Long idtercero, ProveedorRequestUpdateDTO proveedorRequestUpdateDTO) {
-        Proveedores proveedores = proveedoresRespository.findById(idtercero)
+        Proveedores proveedores = proveedoresRepository.findById(idtercero)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Proveedor no encontrado: " + idtercero));
 
         if (proveedorRequestUpdateDTO.getPaginaWeb() != null) proveedores.setPaginaWeb(proveedorRequestUpdateDTO.getPaginaWeb());
 
-        return toResponseProveedores(proveedoresRespository.save(proveedores));
+        return toResponseProveedores(proveedoresRepository.save(proveedores));
 
     }
 
