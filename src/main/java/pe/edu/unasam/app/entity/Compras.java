@@ -1,12 +1,12 @@
 package pe.edu.unasam.app.entity;
 
-
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "compras")
@@ -16,8 +16,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-
 public class Compras {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idcompra")
@@ -39,4 +39,9 @@ public class Compras {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idproveedor", nullable = false)
     private Proveedores proveedor;
+
+    // --- NUEVO: RELACIÓN BIDIRECCIONAL A LOS DETALLES ---
+    // mappedBy = "compra" asume que en tu clase DetalleCompras tienes una variable llamada 'compra'
+    @OneToMany(mappedBy = "compra", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DetalleCompras> detalles = new ArrayList<>();
 }

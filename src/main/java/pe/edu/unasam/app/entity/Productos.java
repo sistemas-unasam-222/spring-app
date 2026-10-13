@@ -17,10 +17,9 @@ import java.math.BigDecimal;
 public class Productos {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "idproducto")
+    @Column(name = "idproducto", length = 8)
     @EqualsAndHashCode.Include
-    private Long id;
+    private String id;
 
     @Column(name = "nombre_producto", nullable = false, length = 100)
     private String nombreProducto;
@@ -30,6 +29,9 @@ public class Productos {
 
     @Column(name = "precio_venta", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioVenta;
+
+    @Column(name = "stock_actual", nullable = false)
+    private Integer stockActual;
 
     @Column(name = "stock_minimo", nullable = false)
     private Integer stockMinimo;

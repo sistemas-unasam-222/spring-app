@@ -7,8 +7,7 @@ import pe.edu.unasam.app.entity.Productos;
 import java.util.Optional;
 
 @Repository
-public interface ProductosRepository extends JpaRepository<Productos, Long> {
+public interface ProductosRepository extends JpaRepository<Productos, String> {
 
     Optional<Productos> findByNombreProducto(String nombreProducto);
-
 }
