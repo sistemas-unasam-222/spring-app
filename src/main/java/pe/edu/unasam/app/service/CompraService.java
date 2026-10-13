@@ -1,12 +1,12 @@
 package pe.edu.unasam.app.service;
 
 import pe.edu.unasam.app.dto.request.CompraRequestDTO;
-import pe.edu.unasam.app.dto.response.CompraResponseDTO;
+import pe.edu.unasam.app.dto.response.ComprasResponseDTO;
 
 import java.util.List;
 
 public interface CompraService {
-    CompraResponseDTO registrarCompra(CompraRequestDTO request);
-    CompraResponseDTO obtenerPorId(Long id);
-    List<CompraResponseDTO> listarTodas();
+    ComprasResponseDTO registrarCompra(CompraRequestDTO request);
+    ComprasResponseDTO obtenerPorId(Long id);
+    List<ComprasResponseDTO> listarTodas();
 }

@@ -13,17 +13,23 @@ import java.math.BigDecimal;
 
 public class ProductosRequestDTO {
 
+    // 🔑 CAMBIO: ahora el cliente provee el ID
+    @NotBlank(message = "El ID del producto es obligatorio")
+    @Size(min = 1, max = 8, message = "El ID debe tener entre 1 y 8 caracteres")
+    @Pattern(regexp = "^[A-Z0-9]+$", message = "Solo mayúsculas y números")
+    private String idproducto;
+
     @NotBlank(message = "El nombre del producto es obligatorio")
     @Size(max = 100)
     private String nombreProducto;
 
-    @NotNull @PositiveOrZero(message = "El precio de compra no puede ser negativo")
+    @NotNull @PositiveOrZero
     private BigDecimal precioCompra;
 
-    @NotNull @Positive(message = "El precio de venta debe ser mayor a cero")
+    @NotNull @Positive
     private BigDecimal precioVenta;
 
-    @NotNull @PositiveOrZero(message = "El stock mínimo no puede ser negativo")
+    @NotNull @PositiveOrZero
     private Integer stockMinimo;
 
     @Builder.Default

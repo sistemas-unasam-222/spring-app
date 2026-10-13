@@ -33,26 +33,28 @@ public class ProductosController {
         return ResponseEntity.ok(productosService.listar());
     }
 
+    // 🔑 CAMBIO: @PathVariable String
     @GetMapping("/{id}")
-    public ResponseEntity<ProductosResponseDTO> obtener(@PathVariable Long id) {
+    public ResponseEntity<ProductosResponseDTO> obtener(@PathVariable String id) {
         return ResponseEntity.ok(productosService.obtener(id));
     }
 
-    /** Productos con stock <= stock_minimo (alertas de reposición). */
     @GetMapping("/stock-bajo")
     public ResponseEntity<List<ProductosResponseDTO>> listarConStockBajo() {
         return ResponseEntity.ok(productosService.listarConStockBajo());
     }
 
+    // 🔑 CAMBIO: @PathVariable String
     @PatchMapping("/{id}")
     public ResponseEntity<ProductosResponseDTO> actualizar(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody ProductosUpdateRequestDTO dto) {
         return ResponseEntity.ok(productosService.actualizar(id, dto));
     }
 
+    // 🔑 CAMBIO: @PathVariable String
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable String id) {
         productosService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

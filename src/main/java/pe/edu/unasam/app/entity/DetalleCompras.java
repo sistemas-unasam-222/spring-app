@@ -37,9 +37,10 @@ public class DetalleCompras {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcompra", nullable = false)
-    @JsonIgnore  // evita recursión al serializar
+    @JsonIgnore
     private Compras compra;
 
+    // 🔑 CAMBIO: la entidad referenciada ahora tiene PK String
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fk_idproducto", nullable = false)
     private Productos producto;
