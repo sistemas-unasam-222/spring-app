@@ -1,0 +1,47 @@
+package pe.edu.unasam.app.controller;
+
+import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
+import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
+import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
+import pe.edu.unasam.app.service.TurnoCajaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/turnos-caja")
+@RequiredArgsConstructor
+public class TurnoCajaController {
+
+    private final TurnoCajaService turnoCajaService;
+
+    // Abrir Caja
+    @PostMapping
+    public ResponseEntity<TurnoCajaResponseDTO> abrirCaja(@Valid @RequestBody TurnoCajaRequestDTO request) {
+        return new ResponseEntity<>(turnoCajaService.crear(request), HttpStatus.CREATED);
+    }
+
+    // Listar todos los turnos
+    @GetMapping
+    public ResponseEntity<List<TurnoCajaResponseDTO>> listarTurnos() {
+        return ResponseEntity.ok(turnoCajaService.listarTodos());
+    }
+
+    // Obtener un turno específico
+    @GetMapping("/{id}")
+    public ResponseEntity<TurnoCajaResponseDTO> obtenerTurno(@PathVariable Long id) {
+        return ResponseEntity.ok(turnoCajaService.obtenerPorId(id));
+    }
+
+    // Cerrar / Arquear Caja
+    @PutMapping("/{id}")
+    public ResponseEntity<TurnoCajaResponseDTO> cerrarCaja(
+            @PathVariable Long id,
+            @Valid @RequestBody TurnoCajaUpdateRequestDTO request) {
+        return ResponseEntity.ok(turnoCajaService.actualizar(id, request));
+    }
+}

@@ -1,10 +1,10 @@
 package pe.edu.unasam.app.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import pe.edu.unasam.app.entity.EstadoCaja;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
 
-@Repository
 public interface EstadoCajaRepository extends JpaRepository<EstadoCaja, Long> {
-
+    Optional<EstadoCaja> findByEstadoCajaIgnoreCase(String estadoCaja);
+    boolean existsByEstadoCajaIgnoreCase(String estadoCaja);
 }
