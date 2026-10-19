@@ -13,7 +13,7 @@ import lombok.*;
 @Builder
 public class PersonasRequestDTO {
 
-    @NotBlank(message = "El correo es obligatorio")
+    // Opcional: puede venir vacío o null (se guarda como null)
     @Email(message = "El correo debe tener un formato válido")
     @Size(max = 120, message = "El correo no puede superar 120 caracteres")
     private String correo;
@@ -22,7 +22,7 @@ public class PersonasRequestDTO {
     @Pattern(regexp = "\\d{9}", message = "El celular debe tener 9 dígitos")
     private String celular;
 
-    @NotBlank(message = "La dirección es obligatoria")
+    // Opcional: puede venir vacío o null (se guarda como null)
     @Size(max = 200, message = "La dirección no puede superar 200 caracteres")
     private String direccion;
 

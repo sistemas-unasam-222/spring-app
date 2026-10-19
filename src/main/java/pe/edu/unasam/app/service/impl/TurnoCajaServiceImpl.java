@@ -1,5 +1,8 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
+
 import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
@@ -31,14 +34,14 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     public TurnoCajaResponseDTO crear(TurnoCajaRequestDTO request) {
         // Regla de Negocio: No se puede abrir una caja que ya está abierta
         if (turnoCajaRepository.existsByCajaIdCajaAndCierreIsNull(request.getIdCaja())) {
-            throw new RuntimeException("La caja " + request.getIdCaja() + " ya tiene un turno abierto y no ha sido cerrada.");
+            throw new ReglaDeNegocioExeption("La caja " + request.getIdCaja() + " ya tiene un turno abierto y no ha sido cerrada.");
         }
 
         Caja caja = cajaRepository.findById(request.getIdCaja())
-                .orElseThrow(() -> new RuntimeException("Caja no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Caja no encontrada"));
 
         Colaboradores colaborador = colaboradoresRepository.findById(request.getIdColaborador())
-                .orElseThrow(() -> new RuntimeException("Colaborador no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Colaborador no encontrado"));
 
         TurnoCaja turno = new TurnoCaja();
         turno.setMontoInicial(request.getMontoInicial());
@@ -53,7 +56,7 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     @Transactional(readOnly = true)
     public TurnoCajaResponseDTO obtenerPorId(Long id) {
         TurnoCaja turno = turnoCajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Turno de caja no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
         return mapearAResponse(turno);
     }
 
@@ -69,10 +72,10 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     @Transactional
     public TurnoCajaResponseDTO actualizar(Long id, TurnoCajaUpdateRequestDTO request) {
         TurnoCaja turnoExistente = turnoCajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Turno de caja no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
 
         if (turnoExistente.getCierre() != null) {
-            throw new RuntimeException("Este turno de caja ya fue cerrado anteriormente.");
+            throw new ReglaDeNegocioExeption("Este turno de caja ya fue cerrado anteriormente.");
         }
 
         turnoExistente.setCierre(OffsetDateTime.now()); // Registramos el momento exacto del cierre
@@ -98,4 +101,4 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
                 .nombreCaja(turno.getCaja().getNombreCaja())
                 .build();
     }
-}
+}

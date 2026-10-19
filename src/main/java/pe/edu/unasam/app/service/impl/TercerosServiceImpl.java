@@ -20,6 +20,7 @@ import pe.edu.unasam.app.repository.*;
 import pe.edu.unasam.app.service.TerceroService;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -43,16 +44,17 @@ public class TercerosServiceImpl implements TerceroService {
     public TercerosResponseDTO crearPersona(PersonasRequestDTO personasRequestDTO) {
         if (personaRepository.existsByDni(personasRequestDTO.getDni()))
             throw new RecursoDuplicadoExeption("Ya existe una persona con dni: " + personasRequestDTO.getDni());
-        if (tercerosRespository.existsByCorreo(personasRequestDTO.getCorreo()))
-            throw new RecursoDuplicadoExeption("Ya existe un tercero con el correo: " + personasRequestDTO.getCorreo());
+        String correoPersona = vacioANull(personasRequestDTO.getCorreo());
+        if (correoPersona != null && tercerosRespository.existsByCorreo(correoPersona))
+            throw new RecursoDuplicadoExeption("Ya existe un tercero con el correo: " + correoPersona);
 
         TipoEntidad tipoEntidad = tipoEntidadRepository.findById(ID_TIPO_NATURAL)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de entidad no Existe"));
 
         Personas persona = Personas.builder()
-                .correo(personasRequestDTO.getCorreo())
+                .correo(correoPersona)
                 .celular(personasRequestDTO.getCelular())
-                .direccion(personasRequestDTO.getDireccion())
+                .direccion(vacioANull(personasRequestDTO.getDireccion()))
                 .tipoEntidad(tipoEntidad)
                 .dni(personasRequestDTO.getDni())
                 .apellidoPa(personasRequestDTO.getApellidoPa())
@@ -69,16 +71,17 @@ public class TercerosServiceImpl implements TerceroService {
         if (empresasRepository.existsByRuc(empresasRequestDTO.getRuc()))
             throw new RecursoDuplicadoExeption("Ya existe una empresa con ruc: " + empresasRequestDTO.getRuc());
 
-        if (tercerosRespository.existsByCorreo(empresasRequestDTO.getCorreo()))
-            throw new RecursoDuplicadoExeption("Ya existe un tercero con corro: " + empresasRequestDTO.getCorreo());
+        String correoEmpresa = vacioANull(empresasRequestDTO.getCorreo());
+        if (correoEmpresa != null && tercerosRespository.existsByCorreo(correoEmpresa))
+            throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + correoEmpresa);
 
         TipoEntidad tipoEntidad = tipoEntidadRepository.findById(ID_TIPO_JURIDICA)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de entidad no Existe"));
 
         Empresas empresas = Empresas.builder()
-                .correo(empresasRequestDTO.getCorreo())
+                .correo(correoEmpresa)
                 .celular(empresasRequestDTO.getCelular())
-                .direccion(empresasRequestDTO.getDireccion())
+                .direccion(vacioANull(empresasRequestDTO.getDireccion()))
                 .tipoEntidad(tipoEntidad)
                 .ruc(empresasRequestDTO.getRuc())
                 .razonSocial(empresasRequestDTO.getRazonSocial())
@@ -119,14 +122,15 @@ public class TercerosServiceImpl implements TerceroService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Persona no encontrada: " + idTercero));
 
         if (personasUpdateRequestDTO.getCorreo() != null){
-            if (!personas.getCorreo().equals(personasUpdateRequestDTO.getCorreo()) && tercerosRespository.existsByCorreo(personasUpdateRequestDTO.getCorreo()))
-                    throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + personasUpdateRequestDTO.getCorreo());
+            String nuevoCorreo = vacioANull(personasUpdateRequestDTO.getCorreo());
+            if (nuevoCorreo != null && !Objects.equals(personas.getCorreo(), nuevoCorreo) && tercerosRespository.existsByCorreo(nuevoCorreo))
+                    throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + nuevoCorreo);
 
-            personas.setCorreo(personasUpdateRequestDTO.getCorreo());
+            personas.setCorreo(nuevoCorreo);
         }
 
         if (personasUpdateRequestDTO.getCelular() != null ) personas.setCelular(personasUpdateRequestDTO.getCelular());
-        if (personasUpdateRequestDTO.getDireccion() != null) personas.setDireccion(personasUpdateRequestDTO.getDireccion());
+        if (personasUpdateRequestDTO.getDireccion() != null) personas.setDireccion(vacioANull(personasUpdateRequestDTO.getDireccion()));
         if (personasUpdateRequestDTO.getApellidoPa() != null) personas.setApellidoPa(personasUpdateRequestDTO.getApellidoPa());
         if (personasUpdateRequestDTO.getApellidoMa() != null) personas.setApellidoMa(personasUpdateRequestDTO.getApellidoMa());
         if (personasUpdateRequestDTO.getNombres() != null) personas.setNombres(personasUpdateRequestDTO.getNombres());
@@ -143,14 +147,15 @@ public class TercerosServiceImpl implements TerceroService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Empresa no encontrada: " + idTercero));
 
         if (empresasUpdateRequestDTO.getCorreo() != null){
-            if (!empresas.getCorreo().equals(empresasUpdateRequestDTO.getCorreo()) && tercerosRespository.existsByCorreo(empresasUpdateRequestDTO.getCorreo()))
-                throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + empresasUpdateRequestDTO.getCorreo());
+            String nuevoCorreo = vacioANull(empresasUpdateRequestDTO.getCorreo());
+            if (nuevoCorreo != null && !Objects.equals(empresas.getCorreo(), nuevoCorreo) && tercerosRespository.existsByCorreo(nuevoCorreo))
+                throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + nuevoCorreo);
 
-            empresas.setCorreo(empresasUpdateRequestDTO.getCorreo());
+            empresas.setCorreo(nuevoCorreo);
         }
 
         if (empresasUpdateRequestDTO.getCelular() != null) empresas.setCelular(empresasUpdateRequestDTO.getCelular());
-        if (empresasUpdateRequestDTO.getDireccion() != null) empresas.setDireccion(empresasUpdateRequestDTO.getDireccion());
+        if (empresasUpdateRequestDTO.getDireccion() != null) empresas.setDireccion(vacioANull(empresasUpdateRequestDTO.getDireccion()));
         if (empresasUpdateRequestDTO.getRazonSocial() != null) empresas.setRazonSocial(empresasUpdateRequestDTO.getRazonSocial());
 
         Empresas empresaActualizada = empresasRepository.save(empresas);
@@ -220,6 +225,12 @@ public class TercerosServiceImpl implements TerceroService {
                 .ruc(empresas.getRuc())
                 .razonSocial(empresas.getRazonSocial())
                 .build();
+    }
+
+    // Correo y dirección son opcionales: un texto vacío se guarda como null
+    // (así no choca con la restricción de correo único entre varios clientes sin correo).
+    private String vacioANull(String valor) {
+        return (valor == null || valor.isBlank()) ? null : valor.trim();
     }
 
     private String calcularNombreCompleto(Personas personas){

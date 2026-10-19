@@ -26,13 +26,13 @@ public class Terceros {
     @EqualsAndHashCode.Include
     private Long idtercero;
 
-    @Column(name = "correo", nullable = false, length = 120)
+    @Column(name = "correo", length = 120)          // opcional (null si el cliente no lo da)
     private String correo;
 
     @Column(name = "celular", nullable = false, length = 9)
     private String celular;
 
-    @Column(name = "direccion", nullable = false, length = 200)
+    @Column(name = "direccion", length = 200)       // opcional
     private String direccion;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -38,6 +38,12 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
     }
 
+    // Servicio externo (RENIEC/SUNAT) caído, sin token o sin conexión
+    @ExceptionHandler(ServicioExternoExeption.class)
+    public ResponseEntity<ApiErrorResponse> servicioExterno(ServicioExternoExeption ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req, null);
+    }
+
     // Errores de @Valid (campos obligatorios, formatos, etc.)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> validacion(MethodArgumentNotValidException ex, HttpServletRequest req) {

@@ -1,5 +1,8 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
+
 import pe.edu.unasam.app.dto.request.DetalleVentaRequestDTO;
 import pe.edu.unasam.app.dto.request.VentaRequestDTO;
 import pe.edu.unasam.app.dto.response.VentaResponseDTO;
@@ -32,18 +35,18 @@ public class VentasServiceImpl implements VentasService {
 
         // 1. Validar que la caja esté ABIERTA
         TurnoCaja turno = turnoCajaRepository.findById(request.getIdTurnoCaja())
-                .orElseThrow(() -> new RuntimeException("Turno de caja no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
         if (turno.getCierre() != null) {
-            throw new RuntimeException("No se puede realizar la venta. El turno de caja está CERRADO.");
+            throw new ReglaDeNegocioExeption("No se puede realizar la venta. El turno de caja está CERRADO.");
         }
 
         // 2. Buscar Entidades
         Clientes cliente = clientesRepository.findById(request.getIdCliente())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Cliente no encontrado"));
         TipoComprobante comprobante = tipoComprobanteRepository.findById(request.getIdTipoComprobante())
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de comprobante no encontrado"));
         MetodoPago metodoPago = metodoPagoRepository.findById(request.getIdMetodoPago())
-                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Método de pago no encontrado"));
 
         Ventas nuevaVenta = new Ventas();
         nuevaVenta.setTurnoCaja(turno);
@@ -57,11 +60,11 @@ public class VentasServiceImpl implements VentasService {
         // 3. Procesar Detalles y Actualizar Inventario (Stock)
         for (DetalleVentaRequestDTO detReq : request.getDetalles()) {
             Productos producto = productoRepository.findById(detReq.getIdProducto())
-                    .orElseThrow(() -> new RuntimeException("Producto " + detReq.getIdProducto() + " no encontrado"));
+                    .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto " + detReq.getIdProducto() + " no encontrado"));
 
             // Validamos únicamente si el stock alcanza según tu constraint SQL (chk_stock_positivo)
             if (producto.getStockActual() < detReq.getCantidad()) {
-                throw new RuntimeException("Stock insuficiente para: " + producto.getNombreProducto() + ". Stock actual: " + producto.getStockActual());
+                throw new ReglaDeNegocioExeption("Stock insuficiente para: " + producto.getNombreProducto() + ". Stock actual: " + producto.getStockActual());
             }
 
             // Restamos el stock (Reemplaza al Trigger de la BD)
@@ -92,7 +95,7 @@ public class VentasServiceImpl implements VentasService {
         BigDecimal igv = totalVenta.subtract(subTotal);
 
         if (request.getMontoRecibido().compareTo(totalVenta) < 0) {
-            throw new RuntimeException("El monto recibido (" + request.getMontoRecibido() + ") es menor al total a pagar (" + totalVenta + ")");
+            throw new ReglaDeNegocioExeption("El monto recibido (" + request.getMontoRecibido() + ") es menor al total a pagar (" + totalVenta + ")");
         }
 
         BigDecimal vuelto = request.getMontoRecibido().subtract(totalVenta);
@@ -113,7 +116,7 @@ public class VentasServiceImpl implements VentasService {
     @Transactional(readOnly = true)
     public VentaResponseDTO obtenerVenta(Long id) {
         Ventas venta = ventasRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Venta no encontrada"));
         return mapearAResponse(venta);
     }
 
@@ -150,4 +153,4 @@ public class VentasServiceImpl implements VentasService {
                 .detalles(detallesDto)
                 .build();
     }
-}
+}
