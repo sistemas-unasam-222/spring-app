@@ -17,7 +17,7 @@ public class MetodoPago {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idmetodo_pago")
     @EqualsAndHashCode.Include
-    private Long idMetodoPago;
+    private Integer idMetodoPago;
 
     @Column(name = "metodo_pago", nullable = false, unique = true, length = 45)
     private String metodoPago;

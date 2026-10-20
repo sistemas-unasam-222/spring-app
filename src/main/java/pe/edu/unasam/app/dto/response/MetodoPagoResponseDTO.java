@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MetodoPagoResponseDTO {
-    private Long idMetodoPago;
+    private Integer idMetodoPago;
     private String metodoPago;
 }

@@ -11,11 +11,13 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class DetalleVenta {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "iddetalle_venta")
+    @EqualsAndHashCode.Include
     private Long idDetalleVenta;
 
     @Column(name = "cantidad", nullable = false)

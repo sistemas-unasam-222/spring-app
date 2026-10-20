@@ -1,14 +1,15 @@
 package pe.edu.unasam.app.service.impl;
 
+import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.unasam.app.dto.request.DetalleVentaRequestDTO;
 import pe.edu.unasam.app.dto.request.VentaRequestDTO;
 import pe.edu.unasam.app.dto.response.VentaResponseDTO;
 import pe.edu.unasam.app.entity.*;
 import pe.edu.unasam.app.repository.*;
 import pe.edu.unasam.app.service.VentasService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -23,89 +24,97 @@ public class VentasServiceImpl implements VentasService {
     private final ProductosRepository productoRepository;
     private final TurnoCajaRepository turnoCajaRepository;
     private final ClientesRepository clientesRepository;
-    private final TipoComprobanteRepository tipoComprobanteRepository;
+    private final SeriesRepository seriesRepository;
     private final MetodoPagoRepository metodoPagoRepository;
 
     @Override
-    @Transactional // ¡CRUCIAL! Si algo falla (ej. stock negativo), se revierte todo.
+    @Transactional
     public VentaResponseDTO crearVenta(VentaRequestDTO request) {
 
-        // 1. Validar que la caja esté ABIERTA
+        // 1. Validar que el Turno de Caja exista y esté ABIERTO
         TurnoCaja turno = turnoCajaRepository.findById(request.getIdTurnoCaja())
-                .orElseThrow(() -> new RuntimeException("Turno de caja no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Turno de caja no encontrado con ID: " + request.getIdTurnoCaja()));
         if (turno.getCierre() != null) {
             throw new RuntimeException("No se puede realizar la venta. El turno de caja está CERRADO.");
         }
 
-        // 2. Buscar Entidades
-        Clientes cliente = clientesRepository.findById(request.getIdCliente())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-        TipoComprobante comprobante = tipoComprobanteRepository.findById(request.getIdTipoComprobante())
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado"));
-        MetodoPago metodoPago = metodoPagoRepository.findById(request.getIdMetodoPago())
-                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado"));
+        // 2. Buscar Serie, Cliente y Método de Pago
+        Series serie = seriesRepository.findById(request.getIdSerie())
+                .orElseThrow(() -> new RuntimeException("Serie no encontrada con ID: " + request.getIdSerie()));
 
+        Clientes cliente = clientesRepository.findById(request.getIdCliente())
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + request.getIdCliente()));
+
+        MetodoPago metodoPago = metodoPagoRepository.findById(request.getIdMetodoPago())
+                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + request.getIdMetodoPago()));
+
+        // 3. Determinar y formatear el número correlativo (VARCHAR 8)
+        String numeroComprobante = resolverNumeroComprobante(serie.getIdSerie(), request.getNumero());
+
+        if (ventasRepository.existsBySerie_IdSerieAndNumero(serie.getIdSerie(), numeroComprobante)) {
+            throw new RuntimeException("El comprobante " + serie.getSerie() + "-" + numeroComprobante + " ya se encuentra registrado.");
+        }
+
+        // 4. Instanciar cabecera de Venta
         Ventas nuevaVenta = new Ventas();
+        nuevaVenta.setSerie(serie);
+        nuevaVenta.setNumero(numeroComprobante);
         nuevaVenta.setTurnoCaja(turno);
         nuevaVenta.setCliente(cliente);
-        nuevaVenta.setTipoComprobante(comprobante);
         nuevaVenta.setMetodoPago(metodoPago);
-        nuevaVenta.setMontoRecibido(request.getMontoRecibido());
+        nuevaVenta.setMontoRecibido(request.getMontoRecibido().setScale(2, RoundingMode.HALF_UP));
 
         BigDecimal totalVenta = BigDecimal.ZERO;
 
-        // 3. Procesar Detalles y Actualizar Inventario (Stock)
+        // 5. Procesar cada detalle y descontar stock
         for (DetalleVentaRequestDTO detReq : request.getDetalles()) {
             Productos producto = productoRepository.findById(detReq.getIdProducto())
-                    .orElseThrow(() -> new RuntimeException("Producto " + detReq.getIdProducto() + " no encontrado"));
+                    .orElseThrow(() -> new RuntimeException("Producto no encontrado: " + detReq.getIdProducto()));
 
-            // Validamos únicamente si el stock alcanza según tu constraint SQL (chk_stock_positivo)
             if (producto.getStockActual() < detReq.getCantidad()) {
-                throw new RuntimeException("Stock insuficiente para: " + producto.getNombreProducto() + ". Stock actual: " + producto.getStockActual());
+                throw new RuntimeException("Stock insuficiente para '" + producto.getNombreProducto()
+                        + "'. Stock disponible: " + producto.getStockActual());
             }
 
-            // Restamos el stock (Reemplaza al Trigger de la BD)
+            // Descontar stock
             producto.setStockActual(producto.getStockActual() - detReq.getCantidad());
             productoRepository.save(producto);
 
-            // Creamos el detalle usando el precio VIGENTE del producto
-            DetalleVenta detalle = new DetalleVenta();
-            detalle.setProducto(producto);
-            detalle.setCantidad(detReq.getCantidad());
-            detalle.setPrecioUnitario(producto.getPrecioVenta()); // ¡Seguridad! Se toma de la BD, no del Frontend.
+            // Calcular total de línea con el precio oficial de la BD
+            BigDecimal precioUnitario = producto.getPrecioVenta().setScale(2, RoundingMode.HALF_UP);
+            BigDecimal totalLinea = precioUnitario.multiply(BigDecimal.valueOf(detReq.getCantidad()))
+                    .setScale(2, RoundingMode.HALF_UP);
 
-            // Calculamos el subtotal del detalle para la suma global
-            BigDecimal totalDetalle = producto.getPrecioVenta().multiply(new BigDecimal(detReq.getCantidad()));
+            DetalleVenta detalle = DetalleVenta.builder()
+                    .producto(producto)
+                    .cantidad(detReq.getCantidad())
+                    .precioUnitario(precioUnitario)
+                    .total(totalLinea)
+                    .build();
 
-            // 🟢 SOLUCIÓN AÑADIDA AQUÍ: Pasamos el total calculado al detalle para que MySQL no se queje
-            detalle.setTotal(totalDetalle);
-
-            totalVenta = totalVenta.add(totalDetalle);
-
+            totalVenta = totalVenta.add(totalLinea);
             nuevaVenta.addDetalle(detalle);
         }
 
-        // 4. Matemáticas de Servidor
-        // Subtotal = Total / 1.18
+        // 6. Cálculos financieros (IGV 18%)
         BigDecimal subTotal = totalVenta.divide(new BigDecimal("1.18"), 2, RoundingMode.HALF_UP);
-        // IGV = Total - Subtotal (Garantiza que la suma cuadre exacto al centavo)
-        BigDecimal igv = totalVenta.subtract(subTotal);
+        BigDecimal igv = totalVenta.subtract(subTotal).setScale(2, RoundingMode.HALF_UP);
 
         if (request.getMontoRecibido().compareTo(totalVenta) < 0) {
-            throw new RuntimeException("El monto recibido (" + request.getMontoRecibido() + ") es menor al total a pagar (" + totalVenta + ")");
+            throw new RuntimeException("El monto recibido (" + request.getMontoRecibido()
+                    + ") es menor al total a pagar (" + totalVenta + ").");
         }
 
-        BigDecimal vuelto = request.getMontoRecibido().subtract(totalVenta);
+        BigDecimal vuelto = request.getMontoRecibido().subtract(totalVenta).setScale(2, RoundingMode.HALF_UP);
 
         nuevaVenta.setSubTotal(subTotal);
         nuevaVenta.setIgv(igv);
         nuevaVenta.setTotal(totalVenta);
         nuevaVenta.setVuelto(vuelto);
 
-        // 5. Guardar (Se guardan Ventas y Detalles al mismo tiempo por CascadeType.ALL)
+        // 7. Guardar venta y detalles en cascada
         Ventas ventaGuardada = ventasRepository.save(nuevaVenta);
 
-        // 6. Retornar mapeado
         return mapearAResponse(ventaGuardada);
     }
 
@@ -113,41 +122,102 @@ public class VentasServiceImpl implements VentasService {
     @Transactional(readOnly = true)
     public VentaResponseDTO obtenerVenta(Long id) {
         Ventas venta = ventasRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada"));
+                .orElseThrow(() -> new RuntimeException("Venta no encontrada con ID: " + id));
         return mapearAResponse(venta);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<VentaResponseDTO> listarVentas() {
-        return ventasRepository.findAll().stream()
+        return ventasRepository.findAllByOrderByIdVentaDesc().stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());
     }
 
-    private VentaResponseDTO mapearAResponse(Ventas venta) {
-        List<VentaResponseDTO.DetalleResponse> detallesDto = venta.getDetalles().stream()
-                .map(d -> VentaResponseDTO.DetalleResponse.builder()
-                        .idproducto(String.valueOf(d.getProducto().getIdproducto()))
-                        .nombreProducto(d.getProducto().getNombreProducto())
-                        .cantidad(d.getCantidad())
-                        .precioUnitario(d.getPrecioUnitario())
-                        .total(d.getTotal()) // 🟢 Ahora lee el total directamente del detalle guardado
-                        .build())
-                .collect(Collectors.toList());
+    // ============================================================
+    // GENERADOR Y FORMATEADOR DE CORRELATIVO (8 CARACTERES)
+    // ============================================================
+    private String resolverNumeroComprobante(Integer idSerie, String numeroRequest) {
+        if (numeroRequest == null || numeroRequest.isBlank()) {
+            String ultimo = ventasRepository.obtenerUltimoNumeroPorSerie(idSerie).orElse("00000000");
+            try {
+                int siguiente = Integer.parseInt(ultimo.trim()) + 1;
+                return String.format("%08d", siguiente);
+            } catch (NumberFormatException e) {
+                throw new RuntimeException("El último número de esta serie (" + ultimo + ") no es numérico. Ingrese el número manualmente.");
+            }
+        }
 
-        return VentaResponseDTO.builder()
-                .idVenta(venta.getIdVenta())
-                .fecha(venta.getFecha())
+        String limpio = numeroRequest.trim();
+        if (limpio.matches("\\d+")) {
+            // Si el usuario envía "1" o "25", lo formatea automáticamente a "00000001" o "00000025"
+            return String.format("%08d", Integer.parseInt(limpio));
+        }
+        return limpio;
+    }
+
+    // ============================================================
+    // MAPPER JERÁRQUICO Y ORDENADO
+    // ============================================================
+    private VentaResponseDTO mapearAResponse(Ventas venta) {
+        Series serie = (Series) Hibernate.unproxy(venta.getSerie());
+        TipoComprobante tipoComp = (TipoComprobante) Hibernate.unproxy(serie.getTipoComprobante());
+        MetodoPago metodoPago = (MetodoPago) Hibernate.unproxy(venta.getMetodoPago());
+        Clientes cliente = (Clientes) Hibernate.unproxy(venta.getCliente());
+        Terceros tercero = (Terceros) Hibernate.unproxy(cliente.getTercero());
+
+        String nombreCliente = tercero instanceof Empresas e ? e.getRazonSocial()
+                : (tercero instanceof Personas p ? p.getApellidoPa() + " " + p.getApellidoMa() + ", " + p.getNombres() : "Cliente");
+
+        String comprobanteFormateado = serie.getSerie() + "-" + venta.getNumero();
+
+        VentaResponseDTO.ComprobanteDTO comprobanteDTO = VentaResponseDTO.ComprobanteDTO.builder()
+                .idTipoComprobante(tipoComp.getIdTipoComprobante())
+                .tipoComprobante(tipoComp.getTipoComprobante())
+                .idSerie(serie.getIdSerie())
+                .serie(serie.getSerie())
+                .numero(venta.getNumero())
+                .comprobanteFormateado(comprobanteFormateado)
+                .build();
+
+        VentaResponseDTO.ClienteDTO clienteDTO = VentaResponseDTO.ClienteDTO.builder()
+                .idCliente(cliente.getIdtercero())
+                .nombreCompleto(nombreCliente)
+                .build();
+
+        VentaResponseDTO.ResumenPagoDTO resumenPagoDTO = VentaResponseDTO.ResumenPagoDTO.builder()
+                .idMetodoPago(metodoPago.getIdMetodoPago())
+                .metodoPago(metodoPago.getMetodoPago())
                 .subTotal(venta.getSubTotal())
                 .igv(venta.getIgv())
                 .total(venta.getTotal())
                 .montoRecibido(venta.getMontoRecibido())
                 .vuelto(venta.getVuelto())
-                .cliente(venta.getCliente().getIdtercero().toString()) // Ajustar según tu Entity de Cliente
-                .comprobante(venta.getTipoComprobante().getTipoComprobante())
-                .metodoPago(venta.getMetodoPago().getMetodoPago())
-                .detalles(detallesDto)
+                .build();
+
+        List<VentaResponseDTO.DetalleResponse> detallesDTO = venta.getDetalles().stream()
+                .map(d -> {
+                    Productos prod = (Productos) Hibernate.unproxy(d.getProducto());
+                    return VentaResponseDTO.DetalleResponse.builder()
+                            .idDetalleVenta(d.getIdDetalleVenta())
+                            .idProducto(prod.getIdproducto())
+                            .nombreProducto(prod.getNombreProducto())
+                            .cantidad(d.getCantidad())
+                            .precioUnitario(d.getPrecioUnitario())
+                            .total(d.getTotal())
+                            .stockActualDespues(prod.getStockActual())
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        return VentaResponseDTO.builder()
+                .idVenta(venta.getIdVenta())
+                .fecha(venta.getFecha())
+                .idTurnoCaja(venta.getTurnoCaja().getIdTurnoCaja())
+                .comprobante(comprobanteDTO)
+                .cliente(clienteDTO)
+                .resumenPago(resumenPagoDTO)
+                .detalles(detallesDTO)
                 .build();
     }
 }
