@@ -34,7 +34,7 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
 
     @Override
     @Transactional(readOnly = true)
-    public MetodoPagoResponseDTO obtenerPorId(Long id) {
+    public MetodoPagoResponseDTO obtenerPorId(Integer id) {
         MetodoPago metodoPago = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
         return mapearAResponse(metodoPago);
@@ -50,7 +50,7 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
 
     @Override
     @Transactional
-    public MetodoPagoResponseDTO actualizar(Long id, MetodoPagoUpdateRequestDTO request) {
+    public MetodoPagoResponseDTO actualizar(Integer id, MetodoPagoUpdateRequestDTO request) {
         MetodoPago existente = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
 
@@ -68,7 +68,7 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
 
     @Override
     @Transactional
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
         MetodoPago existente = metodoPagoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
 
