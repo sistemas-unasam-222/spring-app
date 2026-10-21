@@ -60,6 +60,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/turnos-caja/**").hasAnyRole(CAJERO, DUENO)
                         .requestMatchers("/api/movimientos-caja/**").hasAnyRole(CAJERO, DUENO)
 
+                        // ---- Anular ventas: cajero (turno abierto) o dueño; nunca el vendedor
+                        .requestMatchers(HttpMethod.POST, "/api/ventas/*/anular").hasAnyRole(CAJERO, DUENO)
+
                         // ---- Vender (cualquier usuario del personal)
                         .requestMatchers("/api/auth/**", "/api/ventas/**", "/api/clientes/**", "/api/consultas/**")
                                 .authenticated()

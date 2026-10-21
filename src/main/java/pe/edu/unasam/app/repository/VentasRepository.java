@@ -21,11 +21,11 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
     // Total vendido en un turno: solo en efectivo (lo que entra al cajón)
     // o con los demás medios de pago (Yape, Plin, transferencia...)
     @Query("SELECT COALESCE(SUM(v.total), 0) FROM Ventas v WHERE v.turnoCaja.idTurnoCaja = :idTurno "
-            + "AND LOWER(v.metodoPago.metodoPago) LIKE '%efectivo%'")
+            + "AND v.estado = 'EMITIDA' AND LOWER(v.metodoPago.metodoPago) LIKE '%efectivo%'")
     BigDecimal sumarEfectivoPorTurno(@Param("idTurno") Long idTurno);
 
     @Query("SELECT COALESCE(SUM(v.total), 0) FROM Ventas v WHERE v.turnoCaja.idTurnoCaja = :idTurno "
-            + "AND LOWER(v.metodoPago.metodoPago) NOT LIKE '%efectivo%'")
+            + "AND v.estado = 'EMITIDA' AND LOWER(v.metodoPago.metodoPago) NOT LIKE '%efectivo%'")
     BigDecimal sumarOtrosMediosPorTurno(@Param("idTurno") Long idTurno);
 
     // Lista las ventas desde la más reciente hasta la más antigua

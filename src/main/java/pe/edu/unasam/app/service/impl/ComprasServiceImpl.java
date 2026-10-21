@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.service.KardexService;
+import pe.edu.unasam.app.entity.MovimientoInventario;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
@@ -29,6 +31,7 @@ public class ComprasServiceImpl implements ComprasService {
     private final ComprasRepository comprasRepository;
     private final ProductosRepository productosRepository;
     private final ProveedoresRepository proveedoresRepository;
+    private final KardexService kardexService;
 
     private static final BigDecimal IGV_RATE = new BigDecimal("0.18");
 
@@ -83,7 +86,14 @@ public class ComprasServiceImpl implements ComprasService {
         compra.setTotal(total);
         compra.setDetalles(detalles);
 
-        return toResponse(comprasRepository.save(compra));
+        Compras guardada = comprasRepository.save(compra);
+
+        // Kardex: una entrada por cada producto comprado
+        for (DetalleCompras d : guardada.getDetalles()) {
+            kardexService.registrar(d.getProducto(), MovimientoInventario.COMPRA, d.getCantidad(),
+                    "Compra #" + guardada.getIdcompra(), null, null, guardada.getIdcompra());
+        }
+        return toResponse(guardada);
     }
 
     @Override

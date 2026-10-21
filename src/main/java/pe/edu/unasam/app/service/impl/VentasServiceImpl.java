@@ -1,5 +1,8 @@
 package pe.edu.unasam.app.service.impl;
 
+import java.time.OffsetDateTime;
+import pe.edu.unasam.app.service.KardexService;
+import pe.edu.unasam.app.config.UsuarioActual;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
@@ -29,6 +32,8 @@ public class VentasServiceImpl implements VentasService {
     private final ClientesRepository clientesRepository;
     private final SeriesRepository seriesRepository;
     private final MetodoPagoRepository metodoPagoRepository;
+    private final UsuariosRespository usuariosRespository;
+    private final KardexService kardexService;
 
     @Override
     @Transactional
@@ -66,6 +71,7 @@ public class VentasServiceImpl implements VentasService {
         nuevaVenta.setCliente(cliente);
         nuevaVenta.setMetodoPago(metodoPago);
         nuevaVenta.setMontoRecibido(request.getMontoRecibido().setScale(2, RoundingMode.HALF_UP));
+        nuevaVenta.setIdUsuario(UsuarioActual.id()); // quién vende
 
         BigDecimal totalVenta = BigDecimal.ZERO;
 
@@ -118,7 +124,57 @@ public class VentasServiceImpl implements VentasService {
         // 7. Guardar venta y detalles en cascada
         Ventas ventaGuardada = ventasRepository.save(nuevaVenta);
 
+        // 8. Kardex: una salida por cada producto vendido
+        String referencia = serie.getSerie() + "-" + numeroComprobante;
+        for (DetalleVenta d : ventaGuardada.getDetalles()) {
+            kardexService.registrar(d.getProducto(), MovimientoInventario.VENTA, -d.getCantidad(),
+                    referencia, null, ventaGuardada.getIdVenta(), null);
+        }
+
+        // 9. Historial del cliente (n.º de compras: define NUEVO / FRECUENTE / VIP)
+        cliente.setHistorial((cliente.getHistorial() == null ? 0 : cliente.getHistorial()) + 1);
+        clientesRepository.save(cliente);
+
         return mapearAResponse(ventaGuardada);
+    }
+
+    @Override
+    @Transactional
+    public VentaResponseDTO anularVenta(Long id, String motivo) {
+        Ventas venta = ventasRepository.buscarConDetalles(id)
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Venta no encontrada con ID: " + id));
+
+        if (Ventas.ANULADA.equals(venta.getEstado()))
+            throw new ReglaDeNegocioExeption("Esta venta ya está anulada.");
+
+        // Con el turno cerrado el arqueo ya se hizo: solo el dueño puede anular
+        if (venta.getTurnoCaja().getCierre() != null && !UsuarioActual.esDueno())
+            throw new ReglaDeNegocioExeption("El turno de caja de esta venta ya se cerró: solo el dueño puede anularla.");
+
+        String motivoLimpio = motivo.trim();
+        String referencia = venta.getSerie().getSerie() + "-" + venta.getNumero();
+
+        // Devolver el stock y dejarlo en el kardex
+        for (DetalleVenta d : venta.getDetalles()) {
+            Productos producto = d.getProducto();
+            producto.setStockActual(producto.getStockActual() + d.getCantidad());
+            productoRepository.save(producto);
+            kardexService.registrar(producto, MovimientoInventario.ANULACION_VENTA, d.getCantidad(),
+                    referencia, motivoLimpio, venta.getIdVenta(), null);
+        }
+
+        Clientes cliente = venta.getCliente();
+        if (cliente.getHistorial() != null && cliente.getHistorial() > 0) {
+            cliente.setHistorial(cliente.getHistorial() - 1);
+            clientesRepository.save(cliente);
+        }
+
+        venta.setEstado(Ventas.ANULADA);
+        venta.setFechaAnulacion(OffsetDateTime.now());
+        venta.setMotivoAnulacion(motivoLimpio);
+        venta.setIdUsuarioAnulacion(UsuarioActual.id());
+
+        return mapearAResponse(ventasRepository.save(venta));
     }
 
     @Override
@@ -221,6 +277,16 @@ public class VentasServiceImpl implements VentasService {
                 .cliente(clienteDTO)
                 .resumenPago(resumenPagoDTO)
                 .detalles(detallesDTO)
+                .estado(venta.getEstado())
+                .anulacion(Ventas.ANULADA.equals(venta.getEstado())
+                        ? VentaResponseDTO.AnulacionDTO.builder()
+                                .fecha(venta.getFechaAnulacion())
+                                .motivo(venta.getMotivoAnulacion())
+                                .usuario(venta.getIdUsuarioAnulacion() == null ? null
+                                        : usuariosRespository.findById(venta.getIdUsuarioAnulacion())
+                                                .map(Usuarios::getUsuario).orElse(null))
+                                .build()
+                        : null)
                 .build();
     }
 }

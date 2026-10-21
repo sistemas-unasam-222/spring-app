@@ -14,10 +14,12 @@ import java.util.List;
         "idVenta",
         "fecha",
         "idTurnoCaja",
+        "estado",
         "comprobante",
         "cliente",
         "resumenPago",
-        "detalles"
+        "detalles",
+        "anulacion"
 })
 public class VentaResponseDTO {
 
@@ -28,6 +30,18 @@ public class VentaResponseDTO {
     private ClienteDTO cliente;
     private ResumenPagoDTO resumenPago;
     private List<DetalleResponse> detalles;
+    private String estado;           // EMITIDA o ANULADA
+    private AnulacionDTO anulacion;  // solo si está anulada
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AnulacionDTO {
+        private OffsetDateTime fecha;
+        private String motivo;
+        private String usuario;
+    }
 
     @Getter
     @Builder

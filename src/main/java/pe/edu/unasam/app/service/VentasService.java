@@ -9,4 +9,7 @@ public interface VentasService {
     VentaResponseDTO crearVenta(VentaRequestDTO request);
     VentaResponseDTO obtenerVenta(Long id);
     List<VentaResponseDTO> listarVentas();
+
+    // Anula la venta: devuelve el stock, la saca del arqueo y la deja en el kardex
+    VentaResponseDTO anularVenta(Long id, String motivo);
 }

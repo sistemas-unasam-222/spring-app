@@ -65,6 +65,26 @@ public class Ventas {
     @JoinColumn(name = "fk_idmetodo_pago", nullable = false)
     private MetodoPago metodoPago;
 
+    public static final String EMITIDA = "EMITIDA";
+    public static final String ANULADA = "ANULADA";
+
+    // EMITIDA o ANULADA: las ventas no se borran, se anulan
+    @Column(name = "estado", nullable = false, length = 10)
+    private String estado;
+
+    @Column(name = "fecha_anulacion")
+    private OffsetDateTime fechaAnulacion;
+
+    @Column(name = "motivo_anulacion", length = 255)
+    private String motivoAnulacion;
+
+    // Usuario que registró la venta y el que la anuló (idtercero de usuarios)
+    @Column(name = "fk_idusuario")
+    private Long idUsuario;
+
+    @Column(name = "fk_idusuario_anulacion")
+    private Long idUsuarioAnulacion;
+
     @Builder.Default
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("idDetalleVenta ASC")
@@ -74,6 +94,9 @@ public class Ventas {
     protected void onCreate() {
         if (fecha == null) {
             fecha = OffsetDateTime.now();
+        }
+        if (estado == null) {
+            estado = EMITIDA;
         }
     }
 

@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.service.KardexService;
+import pe.edu.unasam.app.entity.MovimientoInventario;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ public class ProductosServiceImpl implements ProductosService {
     private final CategoriaProductosRepository categoriaProductosRepository;
     private final EstadoProductoRepository estadoProductoRepository;
     private final CalidadProductoRepository calidadProductoRepository;
+    private final KardexService kardexService;
 
     @Override
     public ProductosResponseDTO registrar(ProductosRequestDTO dto) {
@@ -61,7 +64,11 @@ public class ProductosServiceImpl implements ProductosService {
                 .calidadProducto(cal)
                 .build();
 
-        return toResponse(productosRepository.save(p));
+        Productos guardado = productosRepository.save(p);
+        // Kardex: el stock con el que se registra el producto
+        kardexService.registrar(guardado, MovimientoInventario.INICIAL, guardado.getStockActual(),
+                null, "Stock inicial al registrar el producto", null, null);
+        return toResponse(guardado);
     }
 
     @Override

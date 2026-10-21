@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.controller;
 
+import pe.edu.unasam.app.dto.request.AnularVentaRequestDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,13 @@ public class VentasController {
     @GetMapping
     public ResponseEntity<List<VentaResponseDTO>> listarVentas() {
         return ResponseEntity.ok(ventasService.listarVentas());
+    }
+
+    // Anular venta (cajero con el turno abierto, o el dueño)
+    @PostMapping("/{id}/anular")
+    public ResponseEntity<VentaResponseDTO> anularVenta(
+            @PathVariable Long id, @Valid @RequestBody AnularVentaRequestDTO request) {
+        return ResponseEntity.ok(ventasService.anularVenta(id, request.getMotivo()));
     }
 
     @GetMapping("/{id}")
