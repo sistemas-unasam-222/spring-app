@@ -8,7 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "ventas")
+@Table(
+        name = "ventas",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_ventas_serie_numero", columnNames = {"fk_idserie", "numero"})
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -41,31 +46,37 @@ public class Ventas {
     @Column(name = "vuelto", nullable = false, precision = 10, scale = 2)
     private BigDecimal vuelto;
 
+    @Column(name = "numero", nullable = false, length = 8)
+    private String numero;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_idserie", nullable = false)
+    private Series serie;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idturno_caja", nullable = false)
     private TurnoCaja turnoCaja;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcliente", nullable = false)
-    private Clientes cliente; // Asumo que tienes una entidad Clientes
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_idtipo_comprobante", nullable = false)
-    private TipoComprobante tipoComprobante;
+    private Clientes cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idmetodo_pago", nullable = false)
     private MetodoPago metodoPago;
 
+    @Builder.Default
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("idDetalleVenta ASC")
     private List<DetalleVenta> detalles = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
-        if (fecha == null) fecha = OffsetDateTime.now();
+        if (fecha == null) {
+            fecha = OffsetDateTime.now();
+        }
     }
 
-    // Método de ayuda para vincular ambos lados de la relación
     public void addDetalle(DetalleVenta detalle) {
         detalles.add(detalle);
         detalle.setVenta(this);

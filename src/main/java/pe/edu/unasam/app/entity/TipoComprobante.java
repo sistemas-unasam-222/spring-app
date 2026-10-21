@@ -17,7 +17,7 @@ public class TipoComprobante {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idtipo_comprobante")
     @EqualsAndHashCode.Include
-    private Long idTipoComprobante;
+    private Integer idTipoComprobante;
 
     @Column(name = "tipo_comprobante", nullable = false, unique = true, length = 45)
     private String tipoComprobante;

@@ -1,13 +1,13 @@
 package pe.edu.unasam.app.controller;
 
-import pe.edu.unasam.app.dto.request.VentaRequestDTO;
-import pe.edu.unasam.app.dto.response.VentaResponseDTO;
-import pe.edu.unasam.app.service.VentasService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pe.edu.unasam.app.dto.request.VentaRequestDTO;
+import pe.edu.unasam.app.dto.response.VentaResponseDTO;
+import pe.edu.unasam.app.service.VentasService;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class VentasController {
 
     @PostMapping
     public ResponseEntity<VentaResponseDTO> registrarVenta(@Valid @RequestBody VentaRequestDTO request) {
-        return new ResponseEntity<>(ventasService.crearVenta(request), HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ventasService.crearVenta(request));
     }
 
     @GetMapping

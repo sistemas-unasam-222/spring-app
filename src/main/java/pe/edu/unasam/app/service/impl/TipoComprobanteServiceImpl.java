@@ -1,14 +1,14 @@
 package pe.edu.unasam.app.service.impl;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.unasam.app.dto.request.TipoComprobanteRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TipoComprobanteUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TipoComprobanteResponseDTO;
 import pe.edu.unasam.app.entity.TipoComprobante;
 import pe.edu.unasam.app.repository.TipoComprobanteRepository;
 import pe.edu.unasam.app.service.TipoComprobanteService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,22 +22,24 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
     @Override
     @Transactional
     public TipoComprobanteResponseDTO crear(TipoComprobanteRequestDTO request) {
-        if (tipoComprobanteRepository.existsByTipoComprobanteIgnoreCase(request.getTipoComprobante())) {
-            throw new RuntimeException("El tipo de comprobante '" + request.getTipoComprobante() + "' ya existe.");
+        String nombreLimpio = request.getTipoComprobante().trim();
+        if (tipoComprobanteRepository.existsByTipoComprobanteIgnoreCase(nombreLimpio)) {
+            throw new RuntimeException("El tipo de comprobante '" + nombreLimpio + "' ya existe.");
         }
 
-        TipoComprobante tipoComprobante = new TipoComprobante();
-        tipoComprobante.setTipoComprobante(request.getTipoComprobante());
+        TipoComprobante entidad = TipoComprobante.builder()
+                .tipoComprobante(nombreLimpio)
+                .build();
 
-        return mapearAResponse(tipoComprobanteRepository.save(tipoComprobante));
+        return mapearAResponse(tipoComprobanteRepository.save(entidad));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public TipoComprobanteResponseDTO obtenerPorId(Long id) {
-        TipoComprobante tipoComprobante = tipoComprobanteRepository.findById(id)
+    public TipoComprobanteResponseDTO obtenerPorId(Integer id) {
+        TipoComprobante entidad = tipoComprobanteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
-        return mapearAResponse(tipoComprobante);
+        return mapearAResponse(entidad);
     }
 
     @Override
@@ -50,37 +52,34 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
 
     @Override
     @Transactional
-    public TipoComprobanteResponseDTO actualizar(Long id, TipoComprobanteUpdateRequestDTO request) {
+    public TipoComprobanteResponseDTO actualizar(Integer id, TipoComprobanteUpdateRequestDTO request) {
         TipoComprobante existente = tipoComprobanteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
 
-        // Validar que el nuevo nombre no choque con otro registro diferente
-        tipoComprobanteRepository.findByTipoComprobanteIgnoreCase(request.getTipoComprobante())
-                .ifPresent(tipo -> {
-                    if (!tipo.getIdTipoComprobante().equals(id)) {
-                        throw new RuntimeException("Ya existe otro comprobante con el nombre '" + request.getTipoComprobante() + "'.");
+        String nombreLimpio = request.getTipoComprobante().trim();
+        tipoComprobanteRepository.findByTipoComprobanteIgnoreCase(nombreLimpio)
+                .ifPresent(encontrado -> {
+                    if (!encontrado.getIdTipoComprobante().equals(id)) {
+                        throw new RuntimeException("Ya existe otro comprobante con el nombre '" + nombreLimpio + "'.");
                     }
                 });
 
-        existente.setTipoComprobante(request.getTipoComprobante());
+        existente.setTipoComprobante(nombreLimpio);
         return mapearAResponse(tipoComprobanteRepository.save(existente));
     }
 
     @Override
     @Transactional
-    public void eliminar(Long id) {
+    public void eliminar(Integer id) {
         TipoComprobante existente = tipoComprobanteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
-
-        // El motor de base de datos bloqueará esto automáticamente si el comprobante
-        // ya fue usado en la tabla "ventas" (DataIntegrityViolationException).
         tipoComprobanteRepository.delete(existente);
     }
 
-    private TipoComprobanteResponseDTO mapearAResponse(TipoComprobante tipoComprobante) {
+    private TipoComprobanteResponseDTO mapearAResponse(TipoComprobante entidad) {
         return TipoComprobanteResponseDTO.builder()
-                .idTipoComprobante(tipoComprobante.getIdTipoComprobante())
-                .tipoComprobante(tipoComprobante.getTipoComprobante())
+                .idTipoComprobante(Long.valueOf(entidad.getIdTipoComprobante()))
+                .tipoComprobante(entidad.getTipoComprobante())
                 .build();
     }
 }

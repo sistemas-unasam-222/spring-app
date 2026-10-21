@@ -8,8 +8,8 @@ import java.util.List;
 
 public interface MetodoPagoService {
     MetodoPagoResponseDTO crear(MetodoPagoRequestDTO request);
-    MetodoPagoResponseDTO obtenerPorId(Long id);
+    MetodoPagoResponseDTO obtenerPorId(Integer id);
     List<MetodoPagoResponseDTO> listarTodos();
-    MetodoPagoResponseDTO actualizar(Long id, MetodoPagoUpdateRequestDTO request);
-    void eliminar(Long id); // Habilitado
+    MetodoPagoResponseDTO actualizar(Integer id, MetodoPagoUpdateRequestDTO request);
+    void eliminar(Integer id); // Habilitado
 }

@@ -25,7 +25,7 @@ public class MetodoPagoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MetodoPagoResponseDTO> obtenerMetodoPago(@PathVariable Long id) {
+    public ResponseEntity<MetodoPagoResponseDTO> obtenerMetodoPago(@PathVariable Integer id) {
         return ResponseEntity.ok(metodoPagoService.obtenerPorId(id));
     }
 
@@ -36,13 +36,13 @@ public class MetodoPagoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<MetodoPagoResponseDTO> actualizarMetodoPago(
-            @PathVariable Long id,
+            @PathVariable Integer id,
             @Valid @RequestBody MetodoPagoUpdateRequestDTO request) {
         return ResponseEntity.ok(metodoPagoService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarMetodoPago(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarMetodoPago(@PathVariable Integer id) {
         metodoPagoService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
