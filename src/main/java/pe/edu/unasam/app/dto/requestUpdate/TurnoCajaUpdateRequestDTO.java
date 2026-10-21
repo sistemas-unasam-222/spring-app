@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.dto.requestUpdate;
 
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,9 +19,13 @@ public class TurnoCajaUpdateRequestDTO {
     @NotNull(message = "El monto final físico es obligatorio")
     private BigDecimal montoFinal;
 
-    @NotNull(message = "El monto final del sistema es obligatorio")
+    // Ya no se confía en lo que envía el front: el backend calcula el monto
+    // del sistema y la diferencia. Se aceptan por compatibilidad y se ignoran.
     private BigDecimal montoFinalSistema;
 
-    @NotNull(message = "La diferencia de arqueo es obligatoria")
     private BigDecimal diferenciaArqueo;
+
+    // Obligatoria cuando el monto físico no coincide con el del sistema
+    @Size(max = 255, message = "La justificación no puede superar 255 caracteres")
+    private String justificacion;
 }

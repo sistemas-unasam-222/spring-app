@@ -19,6 +19,7 @@ public class TurnoCajaResponseDTO {
     private BigDecimal montoFinal;
     private BigDecimal montoFinalSistema;
     private BigDecimal diferenciaArqueo;
+    private String justificacion;
     private Long idColaborador;
     private String idCaja;
     private String nombreCaja;

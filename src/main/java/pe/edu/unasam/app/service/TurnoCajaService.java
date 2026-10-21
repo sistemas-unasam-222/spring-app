@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service;
 
+import pe.edu.unasam.app.dto.response.TurnoCajaResumenDTO;
 import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
@@ -10,4 +11,5 @@ public interface TurnoCajaService {
     TurnoCajaResponseDTO obtenerPorId(Long id);
     List<TurnoCajaResponseDTO> listarTodos();
     TurnoCajaResponseDTO actualizar(Long id, TurnoCajaUpdateRequestDTO request); // Cierre
+    TurnoCajaResumenDTO resumen(Long id); // Datos para el arqueo
 }

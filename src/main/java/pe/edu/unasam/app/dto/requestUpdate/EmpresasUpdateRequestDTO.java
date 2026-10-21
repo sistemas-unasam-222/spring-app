@@ -17,7 +17,8 @@ public class EmpresasUpdateRequestDTO {
     @Size(max = 120)
     private String correo;
 
-    @Pattern(regexp = "\\d{9}")
+    // Vacío = quitar el celular (se guarda null)
+    @Pattern(regexp = "^$|\\d{9}", message = "El celular debe tener 9 dígitos")
     private String celular;
 
     @Size(max = 200)

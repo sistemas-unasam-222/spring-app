@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.repository;
 
+import java.math.BigDecimal;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +17,16 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
 
     // Verifica si ya existe la combinación de serie + número
     boolean existsBySerie_IdSerieAndNumero(Integer idSerie, String numero);
+
+    // Total vendido en un turno: solo en efectivo (lo que entra al cajón)
+    // o con los demás medios de pago (Yape, Plin, transferencia...)
+    @Query("SELECT COALESCE(SUM(v.total), 0) FROM Ventas v WHERE v.turnoCaja.idTurnoCaja = :idTurno "
+            + "AND LOWER(v.metodoPago.metodoPago) LIKE '%efectivo%'")
+    BigDecimal sumarEfectivoPorTurno(@Param("idTurno") Long idTurno);
+
+    @Query("SELECT COALESCE(SUM(v.total), 0) FROM Ventas v WHERE v.turnoCaja.idTurnoCaja = :idTurno "
+            + "AND LOWER(v.metodoPago.metodoPago) NOT LIKE '%efectivo%'")
+    BigDecimal sumarOtrosMediosPorTurno(@Param("idTurno") Long idTurno);
 
     // Lista las ventas desde la más reciente hasta la más antigua
     List<Ventas> findAllByOrderByIdVentaDesc();

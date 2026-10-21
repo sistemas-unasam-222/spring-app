@@ -29,7 +29,7 @@ public class Terceros {
     @Column(name = "correo", length = 120)          // opcional (null si el cliente no lo da)
     private String correo;
 
-    @Column(name = "celular", nullable = false, length = 9)
+    @Column(name = "celular", length = 9) // opcional
     private String celular;
 
     @Column(name = "direccion", length = 200)       // opcional

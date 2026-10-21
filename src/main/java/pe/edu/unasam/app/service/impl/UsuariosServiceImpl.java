@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service.impl;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
@@ -25,6 +26,7 @@ public class UsuariosServiceImpl implements UsuariosService {
     private final UsuariosRespository usuariosRespository;
     private final TercerosRespository tercerosRespository;
     private final RolesRepository rolesRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public UsuariosResponseDTO registrarUsuario(UsuariosRequestDTO usuariosRequestDTO) {
@@ -88,10 +90,9 @@ public class UsuariosServiceImpl implements UsuariosService {
     }
 
 
+    // Las contraseñas se guardan cifradas con BCrypt (nunca en texto plano)
     private String encriptarPassword(String raw) {
-        // TODO: cuando integres Spring Security:
-        // return passwordEncoder.encode(raw);
-        return raw; // placeholder
+        return passwordEncoder.encode(raw);
     }
 
     private UsuariosResponseDTO toResponseUsuarios(Usuarios usuarios) {

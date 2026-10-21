@@ -39,6 +39,10 @@ public class TurnoCaja {
     @Column(name = "diferencia_arqueo", precision = 10, scale = 2)
     private BigDecimal diferenciaArqueo;
 
+    // Motivo de la diferencia de arqueo (obligatorio si la diferencia no es 0)
+    @Column(name = "justificacion", length = 255)
+    private String justificacion;
+
     // Relación con Colaboradores
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcolaborador", nullable = false)

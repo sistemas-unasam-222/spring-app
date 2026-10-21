@@ -18,8 +18,8 @@ public class EmpresasRequestDTO {
     @Size(max = 120)
     private String correo;
 
-    @NotBlank(message = "El celular es obligatorio")
-    @Pattern(regexp = "\\d{9}", message = "El celular debe tener 9 dígitos")
+    // Opcional: vacío o null se guarda como null
+    @Pattern(regexp = "^$|\\d{9}", message = "El celular debe tener 9 dígitos")
     private String celular;
 
     // Opcional: puede venir vacío o null (se guarda como null)

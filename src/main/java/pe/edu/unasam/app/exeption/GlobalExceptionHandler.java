@@ -23,6 +23,11 @@ import pe.edu.unasam.app.dto.ApiErrorResponse;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(CredencialesInvalidasExeption.class)
+    public ResponseEntity<ApiErrorResponse> credenciales(CredencialesInvalidasExeption ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.UNAUTHORIZED, ex.getMessage(), req, null);
+    }
+
     @ExceptionHandler(RecursoNoEncontradoExeption.class)
     public ResponseEntity<ApiErrorResponse> noEncontrado(RecursoNoEncontradoExeption ex, HttpServletRequest req) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
@@ -63,9 +68,20 @@ public class GlobalExceptionHandler {
     // Por ejemplo, eliminar un producto que ya tiene ventas o compras registradas
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> integridad(DataIntegrityViolationException ex, HttpServletRequest req) {
-        return respuesta(HttpStatus.CONFLICT,
-                "No se puede completar la operación porque el registro está relacionado con otros datos",
-                req, null);
+        // Se distingue el motivo real (antes todo salía como "relacionado con otros datos")
+        String causa = String.valueOf(ex.getMostSpecificCause().getMessage());
+        String mensaje;
+        if (causa.contains("cannot be null")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Column '([^']+)'").matcher(causa);
+            mensaje = "Falta un dato obligatorio" + (m.find() ? ": " + m.group(1) : "");
+        } else if (causa.contains("Duplicate entry")) {
+            mensaje = "Ya existe un registro con ese valor (dato repetido)";
+        } else if (causa.contains("foreign key constraint")) {
+            mensaje = "No se puede completar la operación porque el registro está relacionado con otros datos";
+        } else {
+            mensaje = "La base de datos rechazó la operación";
+        }
+        return respuesta(HttpStatus.CONFLICT, mensaje, req, null);
     }
 
     private ResponseEntity<ApiErrorResponse> respuesta(HttpStatus estado, String mensaje,

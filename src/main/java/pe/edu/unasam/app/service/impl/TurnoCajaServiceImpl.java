@@ -1,5 +1,10 @@
 package pe.edu.unasam.app.service.impl;
 
+import java.math.RoundingMode;
+import java.math.BigDecimal;
+import pe.edu.unasam.app.repository.VentasRepository;
+import pe.edu.unasam.app.repository.MovimientoCajaRepository;
+import pe.edu.unasam.app.dto.response.TurnoCajaResumenDTO;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 
@@ -28,6 +33,8 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     private final TurnoCajaRepository turnoCajaRepository;
     private final CajaRepository cajaRepository;
     private final ColaboradoresRepository colaboradoresRepository;
+    private final VentasRepository ventasRepository;
+    private final MovimientoCajaRepository movimientoCajaRepository;
 
     @Override
     @Transactional
@@ -63,7 +70,7 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     @Override
     @Transactional(readOnly = true)
     public List<TurnoCajaResponseDTO> listarTodos() {
-        return turnoCajaRepository.findAll().stream()
+        return turnoCajaRepository.listarConCaja().stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());
     }
@@ -78,14 +85,49 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
             throw new ReglaDeNegocioExeption("Este turno de caja ya fue cerrado anteriormente.");
         }
 
+        // El monto del sistema lo calcula el backend (solo efectivo + movimientos)
+        BigDecimal esperado = calcularResumen(turnoExistente).getEsperadoEnCaja();
+        BigDecimal diferencia = request.getMontoFinal().subtract(esperado).setScale(2, RoundingMode.HALF_UP);
+        String justificacion = request.getJustificacion() == null ? "" : request.getJustificacion().trim();
+
+        if (diferencia.signum() != 0 && justificacion.isEmpty()) {
+            throw new ReglaDeNegocioExeption("Hay una diferencia de " + diferencia
+                    + " entre lo contado y lo esperado (" + esperado + "). Escribe la justificación para cerrar el turno.");
+        }
+
         turnoExistente.setCierre(OffsetDateTime.now()); // Registramos el momento exacto del cierre
         turnoExistente.setMontoFinal(request.getMontoFinal());
-        turnoExistente.setMontoFinalSistema(request.getMontoFinalSistema());
-        turnoExistente.setDiferenciaArqueo(request.getDiferenciaArqueo());
+        turnoExistente.setMontoFinalSistema(esperado);
+        turnoExistente.setDiferenciaArqueo(diferencia);
+        turnoExistente.setJustificacion(justificacion.isEmpty() ? null : justificacion);
 
         return mapearAResponse(turnoCajaRepository.save(turnoExistente));
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public TurnoCajaResumenDTO resumen(Long id) {
+        TurnoCaja turno = turnoCajaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
+        return calcularResumen(turno);
+    }
+
+    private TurnoCajaResumenDTO calcularResumen(TurnoCaja turno) {
+        Long id = turno.getIdTurnoCaja();
+        BigDecimal inicial = turno.getMontoInicial() != null ? turno.getMontoInicial() : BigDecimal.ZERO;
+        BigDecimal efectivo = ventasRepository.sumarEfectivoPorTurno(id);
+        BigDecimal otros = ventasRepository.sumarOtrosMediosPorTurno(id);
+        BigDecimal movimientos = movimientoCajaRepository.sumarPorTurno(id);
+        return TurnoCajaResumenDTO.builder()
+                .idTurnoCaja(id)
+                .montoInicial(inicial)
+                .ventasEfectivo(efectivo)
+                .ventasOtrosMedios(otros)
+                .movimientosNeto(movimientos)
+                .esperadoEnCaja(inicial.add(efectivo).add(movimientos).setScale(2, RoundingMode.HALF_UP))
+                .build();
+    }
 
     private TurnoCajaResponseDTO mapearAResponse(TurnoCaja turno) {
         return TurnoCajaResponseDTO.builder()
@@ -96,6 +138,7 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
                 .montoFinal(turno.getMontoFinal())
                 .montoFinalSistema(turno.getMontoFinalSistema())
                 .diferenciaArqueo(turno.getDiferenciaArqueo())
+                .justificacion(turno.getJustificacion())
                 .idColaborador(turno.getColaborador().getIdtercero())
                 .idCaja(turno.getCaja().getIdCaja())
                 .nombreCaja(turno.getCaja().getNombreCaja())

@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.controller;
 
+import pe.edu.unasam.app.dto.response.TurnoCajaResumenDTO;
 import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
@@ -29,6 +30,12 @@ public class TurnoCajaController {
     @GetMapping
     public ResponseEntity<List<TurnoCajaResponseDTO>> listarTurnos() {
         return ResponseEntity.ok(turnoCajaService.listarTodos());
+    }
+
+    // Resumen para el arqueo: inicial, ventas en efectivo, otros medios, movimientos y esperado
+    @GetMapping("/{id}/resumen")
+    public ResponseEntity<TurnoCajaResumenDTO> resumen(@PathVariable Long id) {
+        return ResponseEntity.ok(turnoCajaService.resumen(id));
     }
 
     // Obtener un turno específico

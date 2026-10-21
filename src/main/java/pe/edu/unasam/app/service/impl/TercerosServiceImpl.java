@@ -59,7 +59,7 @@ public class TercerosServiceImpl implements TerceroService {
 
         Personas persona = Personas.builder()
                 .correo(correoPersona)
-                .celular(personasRequestDTO.getCelular())
+                .celular(vacioANull(personasRequestDTO.getCelular()))
                 .direccion(vacioANull(personasRequestDTO.getDireccion()))
                 .tipoEntidad(tipoEntidad)
                 .dni(personasRequestDTO.getDni())
@@ -86,7 +86,7 @@ public class TercerosServiceImpl implements TerceroService {
 
         Empresas empresas = Empresas.builder()
                 .correo(correoEmpresa)
-                .celular(empresasRequestDTO.getCelular())
+                .celular(vacioANull(empresasRequestDTO.getCelular()))
                 .direccion(vacioANull(empresasRequestDTO.getDireccion()))
                 .tipoEntidad(tipoEntidad)
                 .ruc(empresasRequestDTO.getRuc())
@@ -156,7 +156,7 @@ public class TercerosServiceImpl implements TerceroService {
             personas.setCorreo(nuevoCorreo);
         }
 
-        if (personasUpdateRequestDTO.getCelular() != null ) personas.setCelular(personasUpdateRequestDTO.getCelular());
+        if (personasUpdateRequestDTO.getCelular() != null) personas.setCelular(vacioANull(personasUpdateRequestDTO.getCelular()));
         if (personasUpdateRequestDTO.getDireccion() != null) personas.setDireccion(vacioANull(personasUpdateRequestDTO.getDireccion()));
         if (personasUpdateRequestDTO.getApellidoPa() != null) personas.setApellidoPa(personasUpdateRequestDTO.getApellidoPa());
         if (personasUpdateRequestDTO.getApellidoMa() != null) personas.setApellidoMa(personasUpdateRequestDTO.getApellidoMa());
@@ -181,7 +181,7 @@ public class TercerosServiceImpl implements TerceroService {
             empresas.setCorreo(nuevoCorreo);
         }
 
-        if (empresasUpdateRequestDTO.getCelular() != null) empresas.setCelular(empresasUpdateRequestDTO.getCelular());
+        if (empresasUpdateRequestDTO.getCelular() != null) empresas.setCelular(vacioANull(empresasUpdateRequestDTO.getCelular()));
         if (empresasUpdateRequestDTO.getDireccion() != null) empresas.setDireccion(vacioANull(empresasUpdateRequestDTO.getDireccion()));
         if (empresasUpdateRequestDTO.getRazonSocial() != null) empresas.setRazonSocial(empresasUpdateRequestDTO.getRazonSocial());
 
