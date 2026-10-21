@@ -124,7 +124,7 @@ public class VentasServiceImpl implements VentasService {
     @Override
     @Transactional(readOnly = true)
     public VentaResponseDTO obtenerVenta(Long id) {
-        Ventas venta = ventasRepository.findById(id)
+        Ventas venta = ventasRepository.buscarConDetalles(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Venta no encontrada con ID: " + id));
         return mapearAResponse(venta);
     }
@@ -132,7 +132,7 @@ public class VentasServiceImpl implements VentasService {
     @Override
     @Transactional(readOnly = true)
     public List<VentaResponseDTO> listarVentas() {
-        return ventasRepository.findAllByOrderByIdVentaDesc().stream()
+        return ventasRepository.listarConDetalles().stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());
     }

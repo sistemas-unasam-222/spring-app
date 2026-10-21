@@ -1,5 +1,11 @@
 package pe.edu.unasam.app.service.impl;
 
+import java.util.stream.Collectors;
+import java.util.Map;
+import pe.edu.unasam.app.entity.Usuarios;
+import pe.edu.unasam.app.entity.Proveedores;
+import pe.edu.unasam.app.entity.Colaboradores;
+import pe.edu.unasam.app.entity.Clientes;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -101,7 +107,28 @@ public class TercerosServiceImpl implements TerceroService {
 
     @Override
     public List<TercerosResponseDTO> listarTerceros() {
-        return  tercerosRespository.findAll().stream().map(this::toTercerosResponseDTO).toList();
+        // Primero los terceros: si los roles se cargaran antes, Hibernate dejaría
+        // proxies genéricos de Terceros y se perderían los datos de Personas/Empresas.
+        List<Terceros> terceros = tercerosRespository.listarConTipoEntidad();
+
+        // Se cargan todos los roles de una vez (4 consultas en total) en lugar
+        // de buscar cliente/colaborador/proveedor/usuario por cada tercero.
+        Map<Long, Clientes> clientes = clientesRepository.findAll().stream()
+                .collect(Collectors.toMap(Clientes::getIdtercero, c -> c));
+        Map<Long, Colaboradores> colaboradores = colaboradoresRepository.findAll().stream()
+                .collect(Collectors.toMap(Colaboradores::getIdtercero, c -> c));
+        Map<Long, Proveedores> proveedores = proveedoresRepository.findAll().stream()
+                .collect(Collectors.toMap(Proveedores::getIdtercero, p -> p));
+        Map<Long, Usuarios> usuarios = usuariosRespository.listarConRol().stream()
+                .collect(Collectors.toMap(Usuarios::getIdtercero, u -> u));
+
+        return terceros.stream()
+                .map(t -> toTercerosResponseDTO(t,
+                        clientes.get(t.getIdtercero()),
+                        colaboradores.get(t.getIdtercero()),
+                        proveedores.get(t.getIdtercero()),
+                        usuarios.get(t.getIdtercero())))
+                .toList();
     }
 
     @Override
@@ -165,7 +192,18 @@ public class TercerosServiceImpl implements TerceroService {
 
 
 
-    private TercerosResponseDTO toTercerosResponseDTO(Terceros terceros){
+    private TercerosResponseDTO toTercerosResponseDTO(Terceros terceros) {
+        Long id = terceros.getIdtercero();
+        return toTercerosResponseDTO(terceros,
+                clientesRepository.findById(id).orElse(null),
+                colaboradoresRepository.findById(id).orElse(null),
+                proveedoresRepository.findById(id).orElse(null),
+                usuariosRespository.findById(id).orElse(null));
+    }
+
+    private TercerosResponseDTO toTercerosResponseDTO(Terceros terceros, Clientes clientes,
+                                                      Colaboradores colaboradores, Proveedores proveedores,
+                                                      Usuarios usuarios) {
         TercerosResponseDTO.TercerosResponseDTOBuilder buil = TercerosResponseDTO.builder()
                 .idTercero(terceros.getIdtercero())
                 .correo(terceros.getCorreo())
@@ -183,19 +221,19 @@ public class TercerosServiceImpl implements TerceroService {
                     .razonSocial(empresas.getRazonSocial());
         }
 
-        clientesRepository.findById(terceros.getIdtercero()).ifPresent(clientes ->
-                buil.esCliente(true).historial(clientes.getHistorial()));
+        if (clientes != null)
+            buil.esCliente(true).historial(clientes.getHistorial());
 
-        colaboradoresRepository.findById(terceros.getIdtercero()).ifPresent(colaboradores ->
-                buil.esColaborador(true).fechaIngreso(colaboradores.getFechaIngreso()));
+        if (colaboradores != null)
+            buil.esColaborador(true).fechaIngreso(colaboradores.getFechaIngreso());
 
-        proveedoresRepository.findById(terceros.getIdtercero()).ifPresent(proveedores ->
-                buil.esProveedor(true).paginaWeb(proveedores.getPaginaWeb()));
+        if (proveedores != null)
+            buil.esProveedor(true).paginaWeb(proveedores.getPaginaWeb());
 
-        usuariosRespository.findById(terceros.getIdtercero()).ifPresent(usuarios ->
-                buil.esUsuario(true)
-                        .usuario(usuarios.getUsuario())
-                        .rol(usuarios.getRol() != null ? usuarios.getRol().getRol() : null));
+        if (usuarios != null)
+            buil.esUsuario(true)
+                    .usuario(usuarios.getUsuario())
+                    .rol(usuarios.getRol() != null ? usuarios.getRol().getRol() : null);
 
         return buil.build();
 

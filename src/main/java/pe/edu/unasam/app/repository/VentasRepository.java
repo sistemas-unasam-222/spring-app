@@ -19,4 +19,19 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
 
     // Lista las ventas desde la más reciente hasta la más antigua
     List<Ventas> findAllByOrderByIdVentaDesc();
+
+    // Trae cada venta con todo lo que necesita la respuesta (serie, tipo de
+    // comprobante, método de pago, turno, cliente con su tercero, detalles y
+    // productos) en UNA sola consulta, en lugar de varias consultas por venta.
+    String CONSULTA_VENTA_COMPLETA = "SELECT DISTINCT v FROM Ventas v "
+            + "JOIN FETCH v.serie s JOIN FETCH s.tipoComprobante "
+            + "JOIN FETCH v.metodoPago JOIN FETCH v.turnoCaja "
+            + "JOIN FETCH v.cliente c JOIN FETCH c.tercero "
+            + "LEFT JOIN FETCH v.detalles d LEFT JOIN FETCH d.producto ";
+
+    @Query(CONSULTA_VENTA_COMPLETA + "ORDER BY v.idVenta DESC")
+    List<Ventas> listarConDetalles();
+
+    @Query(CONSULTA_VENTA_COMPLETA + "WHERE v.idVenta = :id")
+    Optional<Ventas> buscarConDetalles(@Param("id") Long id);
 }

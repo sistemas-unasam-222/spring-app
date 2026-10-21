@@ -56,7 +56,7 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public List<ClientesResponseDTO> listarClientes() {
-        return clientesRepository.findAll().stream().map(this::toResponseClientes).toList();
+        return clientesRepository.listarConTercero().stream().map(this::toResponseClientes).toList();
     }
 
     @Override
