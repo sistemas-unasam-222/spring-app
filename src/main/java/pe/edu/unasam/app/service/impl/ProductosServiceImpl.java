@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import pe.edu.unasam.app.dto.request.ProductosRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.ProductosUpdateRequestDTO;
+import pe.edu.unasam.app.dto.response.ProductoTiendaDTO;
 import pe.edu.unasam.app.dto.response.ProductosResponseDTO;
 import pe.edu.unasam.app.entity.CalidadProducto;
 import pe.edu.unasam.app.entity.CategoriaProductos;
@@ -71,7 +72,22 @@ public class ProductosServiceImpl implements ProductosService {
 
     @Override
     public List<ProductosResponseDTO> listar() {
-        return productosRepository.findAll().stream().map(this::toResponse).toList();
+        return productosRepository.listarConDetalle().stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public List<ProductoTiendaDTO> listarParaTienda() {
+        return productosRepository.listarConDetalle().stream()
+                .map(p -> ProductoTiendaDTO.builder()
+                        .idproducto(p.getIdproducto())
+                        .nombreProducto(p.getNombreProducto())
+                        .precioVenta(p.getPrecioVenta())
+                        .stockActual(p.getStockActual())
+                        .categoriaProducto(p.getCategoriaProducto() != null ? p.getCategoriaProducto().getCategoriaProducto() : null)
+                        .calidadProducto(p.getCalidadProducto() != null ? p.getCalidadProducto().getCalidadProducto() : null)
+                        .estadoProducto(p.getEstadoProducto() != null ? p.getEstadoProducto().getEstadoProducto() : null)
+                        .build())
+                .toList();
     }
 
     @Override
