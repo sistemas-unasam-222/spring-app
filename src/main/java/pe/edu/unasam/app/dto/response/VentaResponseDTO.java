@@ -32,6 +32,7 @@ public class VentaResponseDTO {
     private List<DetalleResponse> detalles;
     private String estado;           // EMITIDA o ANULADA
     private Long idUsuario;          // usuario que registró la venta
+    private String vendedor;         // su nombre (para el ticket)
     private AnulacionDTO anulacion;  // solo si está anulada
 
     @Getter
@@ -66,6 +67,8 @@ public class VentaResponseDTO {
     public static class ClienteDTO {
         private Long idCliente;
         private String nombreCompleto;
+        private String numeroDocumento; // DNI o RUC (para el ticket)
+        private String direccion;       // necesaria en factura
     }
 
     @Getter

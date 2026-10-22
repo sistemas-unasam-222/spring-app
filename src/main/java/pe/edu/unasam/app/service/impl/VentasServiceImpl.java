@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import java.util.Map;
+import java.util.HashMap;
 import java.time.OffsetDateTime;
 import pe.edu.unasam.app.service.KardexService;
 import pe.edu.unasam.app.config.UsuarioActual;
@@ -201,8 +203,10 @@ public class VentasServiceImpl implements VentasService {
     @Override
     @Transactional(readOnly = true)
     public List<VentaResponseDTO> listarVentas() {
+        // Nombres de los vendedores en una sola consulta para todo el listado
+        Map<Long, String> vendedores = nombresDeUsuarios();
         return ventasRepository.listarConDetalles().stream()
-                .map(this::mapearAResponse)
+                .map(v -> mapearAResponse(v, vendedores))
                 .collect(Collectors.toList());
     }
 
@@ -232,6 +236,22 @@ public class VentasServiceImpl implements VentasService {
     // MAPPER JERÁRQUICO Y ORDENADO
     // ============================================================
     private VentaResponseDTO mapearAResponse(Ventas venta) {
+        return mapearAResponse(venta, nombresDeUsuarios());
+    }
+
+    // idtercero del usuario -> "Nombres ApellidoPaterno" (tabla pequeña: una consulta)
+    private Map<Long, String> nombresDeUsuarios() {
+        Map<Long, String> nombres = new HashMap<>();
+        for (Usuarios u : usuariosRespository.listarConRol()) {
+            Terceros t = (Terceros) Hibernate.unproxy(u.getTercero());
+            nombres.put(u.getIdtercero(), t instanceof Personas p
+                    ? p.getNombres() + " " + p.getApellidoPa()
+                    : u.getUsuario());
+        }
+        return nombres;
+    }
+
+    private VentaResponseDTO mapearAResponse(Ventas venta, Map<Long, String> vendedores) {
         Series serie = (Series) Hibernate.unproxy(venta.getSerie());
         TipoComprobante tipoComp = (TipoComprobante) Hibernate.unproxy(serie.getTipoComprobante());
         MetodoPago metodoPago = (MetodoPago) Hibernate.unproxy(venta.getMetodoPago());
@@ -255,6 +275,9 @@ public class VentasServiceImpl implements VentasService {
         VentaResponseDTO.ClienteDTO clienteDTO = VentaResponseDTO.ClienteDTO.builder()
                 .idCliente(cliente.getIdtercero())
                 .nombreCompleto(nombreCliente)
+                .numeroDocumento(tercero instanceof Empresas e2 ? e2.getRuc()
+                        : (tercero instanceof Personas p2 ? p2.getDni() : null))
+                .direccion(tercero.getDireccion())
                 .build();
 
         VentaResponseDTO.ResumenPagoDTO resumenPagoDTO = VentaResponseDTO.ResumenPagoDTO.builder()
@@ -292,6 +315,7 @@ public class VentasServiceImpl implements VentasService {
                 .detalles(detallesDTO)
                 .estado(venta.getEstado())
                 .idUsuario(venta.getIdUsuario())
+                .vendedor(venta.getIdUsuario() == null ? null : vendedores.get(venta.getIdUsuario()))
                 .anulacion(Ventas.ANULADA.equals(venta.getEstado())
                         ? VentaResponseDTO.AnulacionDTO.builder()
                                 .fecha(venta.getFechaAnulacion())

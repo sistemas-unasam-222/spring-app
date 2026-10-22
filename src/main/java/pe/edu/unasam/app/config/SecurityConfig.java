@@ -54,6 +54,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
 
+                        // ---- Regla de negocio: la base recolecta datos y no se borra
+                        //      nada (ventas se anulan, productos se desactivan por
+                        //      estado). Ningún DELETE está permitido, ni para el dueño.
+                        .requestMatchers(HttpMethod.DELETE, "/**").denyAll()
+
                         // ---- Caja: cada usuario abre, cierra y registra movimientos en
                         //      SU turno (los servicios validan que el turno sea propio)
                         .requestMatchers(HttpMethod.POST, "/api/turnos-caja/**").authenticated()
@@ -71,7 +76,7 @@ public class SecurityConfig {
                                 "/api/productos/catalogo-venta", "/api/series/**", "/api/metodo-pago/**",
                                 "/api/tipo-comprobante/**", "/api/categoria-productos/**",
                                 "/api/estado-producto/**", "/api/calidad-producto/**",
-                                "/api/turnos-caja/**", "/api/caja/**", "/api/colaboradores/**")
+                                "/api/turnos-caja/**", "/api/caja/**", "/api/colaboradores/**", "/api/negocio")
                                 .authenticated()
 
                         // ---- Todo lo demás (compras, proveedores, personal, usuarios,
