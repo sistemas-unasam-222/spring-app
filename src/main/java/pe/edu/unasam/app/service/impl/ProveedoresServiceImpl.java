@@ -54,7 +54,7 @@ public class ProveedoresServiceImpl implements ProveedoresService {
 
     @Override
     public List<ProveedoresResponseDTO> listar() {
-        return proveedoresRepository.findAll().stream().map(this::toResponseProveedores).toList();
+        return proveedoresRepository.listarConTercero().stream().map(this::toResponseProveedores).toList();
     }
 
     @Override

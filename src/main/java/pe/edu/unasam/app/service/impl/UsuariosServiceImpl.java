@@ -70,7 +70,7 @@ public class UsuariosServiceImpl implements UsuariosService {
 
     @Override
     public List<UsuariosResponseDTO> listar() {
-        return usuariosRespository.findAll().stream().map(this::toResponseUsuarios).toList();
+        return usuariosRespository.listarConRol().stream().map(this::toResponseUsuarios).toList();
     }
 
     @Override

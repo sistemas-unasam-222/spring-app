@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.dto.response.TotalesVentasTurno;
 import pe.edu.unasam.app.config.UsuarioActual;
 import java.math.RoundingMode;
 import java.math.BigDecimal;
@@ -142,8 +143,9 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     private TurnoCajaResumenDTO calcularResumen(TurnoCaja turno) {
         Long id = turno.getIdTurnoCaja();
         BigDecimal inicial = turno.getMontoInicial() != null ? turno.getMontoInicial() : BigDecimal.ZERO;
-        BigDecimal efectivo = ventasRepository.sumarEfectivoPorTurno(id);
-        BigDecimal otros = ventasRepository.sumarOtrosMediosPorTurno(id);
+        TotalesVentasTurno totales = ventasRepository.totalesDelTurno(id);
+        BigDecimal efectivo = totales.efectivo();
+        BigDecimal otros = totales.otrosMedios();
         BigDecimal movimientos = movimientoCajaRepository.sumarPorTurno(id);
         return TurnoCajaResumenDTO.builder()
                 .idTurnoCaja(id)

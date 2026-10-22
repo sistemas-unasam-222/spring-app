@@ -53,7 +53,7 @@ public class SeriesServiceImpl implements SeriesService {
     @Override
     @Transactional(readOnly = true)
     public List<SeriesResponseDTO> listarTodas() {
-        return seriesRepository.findAll().stream()
+        return seriesRepository.listarConTipo().stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());
     }

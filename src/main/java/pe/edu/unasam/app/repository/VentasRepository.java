@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.repository;
 
+import pe.edu.unasam.app.dto.response.TotalesVentasTurno;
 import java.math.BigDecimal;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,13 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
             + "AND v.estado = 'EMITIDA' AND LOWER(v.metodoPago.metodoPago) NOT LIKE '%efectivo%'")
     BigDecimal sumarOtrosMediosPorTurno(@Param("idTurno") Long idTurno);
 
+    // Efectivo y otros medios del turno en UNA consulta (ventas emitidas)
+    @Query("SELECT new pe.edu.unasam.app.dto.response.TotalesVentasTurno("
+            + "COALESCE(SUM(CASE WHEN LOWER(mp.metodoPago) LIKE '%efectivo%' THEN v.total ELSE 0 END), 0), "
+            + "COALESCE(SUM(CASE WHEN LOWER(mp.metodoPago) NOT LIKE '%efectivo%' THEN v.total ELSE 0 END), 0)) "
+            + "FROM Ventas v JOIN v.metodoPago mp WHERE v.turnoCaja.idTurnoCaja = :idTurno AND v.estado = 'EMITIDA'")
+    TotalesVentasTurno totalesDelTurno(@Param("idTurno") Long idTurno);
+
     // Lista las ventas desde la más reciente hasta la más antigua
     List<Ventas> findAllByOrderByIdVentaDesc();
 
@@ -38,7 +46,8 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
             + "JOIN FETCH v.serie s JOIN FETCH s.tipoComprobante "
             + "JOIN FETCH v.metodoPago JOIN FETCH v.turnoCaja "
             + "JOIN FETCH v.cliente c JOIN FETCH c.tercero "
-            + "LEFT JOIN FETCH v.detalles d LEFT JOIN FETCH d.producto ";
+            + "LEFT JOIN FETCH v.detalles d LEFT JOIN FETCH d.producto p "
+            + "LEFT JOIN FETCH p.categoriaProducto LEFT JOIN FETCH p.estadoProducto LEFT JOIN FETCH p.calidadProducto ";
 
     @Query(CONSULTA_VENTA_COMPLETA + "ORDER BY v.idVenta DESC")
     List<Ventas> listarConDetalles();

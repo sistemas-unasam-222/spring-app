@@ -104,18 +104,18 @@ public class ComprasServiceImpl implements ComprasService {
 
     @Override
     public List<ComprasResponseDTO> listar() {
-        return comprasRepository.findAll().stream().map(this::toResponse).toList();
+        return comprasRepository.listarConDetalle().stream().map(this::toResponse).toList();
     }
 
     @Override
     public List<ComprasResponseDTO> listarPorProveedor(Long idproveedor) {
-        return comprasRepository.findByProveedor_Idtercero(idproveedor).stream()
+        return comprasRepository.listarDeProveedor(idproveedor).stream()
                 .map(this::toResponse).toList();
     }
 
     @Override
     public List<ComprasResponseDTO> listarPorRango(LocalDate desde, LocalDate hasta) {
-        return comprasRepository.findByFechaBetween(desde, hasta).stream()
+        return comprasRepository.listarEntreFechas(desde, hasta).stream()
                 .map(this::toResponse).toList();
     }
 

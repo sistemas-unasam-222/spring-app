@@ -15,7 +15,7 @@ public interface UsuariosRespository extends JpaRepository<Usuarios, Long> {
 
     boolean existsByUsuario(String usuario);
 
-    // Lista los usuarios con su rol en una sola consulta
-    @Query("SELECT u FROM Usuarios u LEFT JOIN FETCH u.rol")
+    // Lista los usuarios con su tercero y su rol en una sola consulta
+    @Query("SELECT u FROM Usuarios u JOIN FETCH u.tercero LEFT JOIN FETCH u.rol")
     List<Usuarios> listarConRol();
 }

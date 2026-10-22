@@ -60,7 +60,7 @@ public class ColaboradoresServiceImpl implements ColaboradoresService {
 
     @Override
     public List<ColaboradoresResponseDTO> listarColaboradores() {
-        return colaboradoresRepository.findAll().stream().map(this::toResponseColaboradores).toList();
+        return colaboradoresRepository.listarConTercero().stream().map(this::toResponseColaboradores).toList();
     }
 
         @Override

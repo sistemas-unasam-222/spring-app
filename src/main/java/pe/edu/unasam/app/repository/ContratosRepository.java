@@ -13,6 +13,17 @@ import java.util.List;
 @Repository
 public interface ContratosRepository extends JpaRepository<Contratos, Long> {
 
+    // Contratos con colaborador (y su tercero), cargo y estado en una consulta
+    String CONSULTA_CONTRATO = "SELECT c FROM Contratos c JOIN FETCH c.colaborador col JOIN FETCH col.tercero "
+            + "LEFT JOIN FETCH c.cargo LEFT JOIN FETCH c.estadoContrato ";
+
+    @Query(CONSULTA_CONTRATO)
+    List<Contratos> listarConDetalle();
+
+    @Query(CONSULTA_CONTRATO + "WHERE col.idtercero = :idColaborador")
+    List<Contratos> listarDeColaborador(@Param("idColaborador") Long idColaborador);
+
+
     List<Contratos> findByColaborador_Idtercero(Long idtercero);
 
     List<Contratos> findByEstadoContrato_IdEstadoContrato(Integer idEstado);
