@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.dto.response.ProductoVentaDTO;
 import pe.edu.unasam.app.service.KardexService;
 import pe.edu.unasam.app.entity.MovimientoInventario;
 import jakarta.transaction.Transactional;
@@ -80,6 +81,22 @@ public class ProductosServiceImpl implements ProductosService {
     @Override
     public List<ProductosResponseDTO> listar() {
         return productosRepository.listarConDetalle().stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public List<ProductoVentaDTO> listarParaVenta() {
+        return productosRepository.listarConDetalle().stream()
+                .map(p -> ProductoVentaDTO.builder()
+                        .idproducto(p.getIdproducto())
+                        .nombreProducto(p.getNombreProducto())
+                        .precioVenta(p.getPrecioVenta())
+                        .stockActual(p.getStockActual())
+                        .categoriaProducto(p.getCategoriaProducto() != null ? p.getCategoriaProducto().getCategoriaProducto() : null)
+                        .calidadProducto(p.getCalidadProducto() != null ? p.getCalidadProducto().getCalidadProducto() : null)
+                        .estadoProducto(p.getEstadoProducto() != null ? p.getEstadoProducto().getEstadoProducto() : null)
+                        .necesitaReposicion(p.necesitaReposicion())
+                        .build())
+                .toList();
     }
 
     @Override

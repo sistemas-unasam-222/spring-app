@@ -45,6 +45,11 @@ public class VentasServiceImpl implements VentasService {
         if (turno.getCierre() != null) {
             throw new ReglaDeNegocioExeption("No se puede realizar la venta. El turno de caja está CERRADO.");
         }
+        // Cada uno trabaja en su propio turno; el dueño puede en cualquiera
+        if (!UsuarioActual.esDueno()
+                && !java.util.Objects.equals(turno.getColaborador().getIdtercero(), UsuarioActual.id())) {
+            throw new ReglaDeNegocioExeption("Solo puedes vender en tu propio turno de caja.");
+        }
 
         // 2. Buscar Serie, Cliente y Método de Pago
         Series serie = seriesRepository.findById(request.getIdSerie())
@@ -147,9 +152,17 @@ public class VentasServiceImpl implements VentasService {
         if (Ventas.ANULADA.equals(venta.getEstado()))
             throw new ReglaDeNegocioExeption("Esta venta ya está anulada.");
 
-        // Con el turno cerrado el arqueo ya se hizo: solo el dueño puede anular
-        if (venta.getTurnoCaja().getCierre() != null && !UsuarioActual.esDueno())
+        boolean turnoCerrado = venta.getTurnoCaja().getCierre() != null;
+        if ("VENDEDOR".equals(UsuarioActual.rol())) {
+            // El vendedor solo anula sus propias ventas, con su turno todavía abierto
+            if (!java.util.Objects.equals(venta.getIdUsuario(), UsuarioActual.id()))
+                throw new ReglaDeNegocioExeption("Solo puedes anular las ventas que registraste tú.");
+            if (turnoCerrado)
+                throw new ReglaDeNegocioExeption("El turno de esta venta ya se cerró: pide la anulación al dueño.");
+        } else if (turnoCerrado && !UsuarioActual.esDueno()) {
+            // Con el turno cerrado el arqueo ya se hizo: solo el dueño puede anular
             throw new ReglaDeNegocioExeption("El turno de caja de esta venta ya se cerró: solo el dueño puede anularla.");
+        }
 
         String motivoLimpio = motivo.trim();
         String referencia = venta.getSerie().getSerie() + "-" + venta.getNumero();
@@ -278,6 +291,7 @@ public class VentasServiceImpl implements VentasService {
                 .resumenPago(resumenPagoDTO)
                 .detalles(detallesDTO)
                 .estado(venta.getEstado())
+                .idUsuario(venta.getIdUsuario())
                 .anulacion(Ventas.ANULADA.equals(venta.getEstado())
                         ? VentaResponseDTO.AnulacionDTO.builder()
                                 .fecha(venta.getFechaAnulacion())

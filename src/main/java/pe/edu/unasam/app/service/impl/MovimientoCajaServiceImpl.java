@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.config.UsuarioActual;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 
@@ -35,6 +36,12 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
         // 2. Regla de Negocio: Validar que el turno esté ABIERTO
         if (turno.getCierre() != null) {
             throw new ReglaDeNegocioExeption("No se pueden registrar movimientos. El turno de caja ya se encuentra cerrado.");
+        }
+
+        // Cada uno trabaja en su propio turno; el dueño puede en cualquiera
+        if (!UsuarioActual.esDueno()
+                && !java.util.Objects.equals(turno.getColaborador().getIdtercero(), UsuarioActual.id())) {
+            throw new ReglaDeNegocioExeption("Solo puedes registrar movimientos en tu propio turno de caja.");
         }
 
         // 3. Crear el movimiento
@@ -79,6 +86,10 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
         // Regla de Negocio: El turno debe seguir abierto para poder corregir un error de tipeo
         if (movimiento.getTurnoCaja().getCierre() != null) {
             throw new ReglaDeNegocioExeption("No se puede editar el motivo porque el turno de caja ya fue cerrado.");
+        }
+        if (!UsuarioActual.esDueno() && !java.util.Objects.equals(
+                movimiento.getTurnoCaja().getColaborador().getIdtercero(), UsuarioActual.id())) {
+            throw new ReglaDeNegocioExeption("Solo puedes editar movimientos de tu propio turno de caja.");
         }
 
         // Solo se modifica el motivo

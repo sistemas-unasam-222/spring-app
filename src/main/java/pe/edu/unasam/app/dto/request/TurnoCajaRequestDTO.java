@@ -21,7 +21,8 @@ public class TurnoCajaRequestDTO {
     @DecimalMin(value = "0.00", message = "El monto inicial no puede ser negativo")
     private BigDecimal montoInicial;
 
-    @NotNull(message = "El ID del colaborador es obligatorio")
+    // Opcional: el turno se abre a nombre del usuario que inició sesión.
+    // Solo el dueño puede indicar otro colaborador.
     private Long idColaborador;
 
     @NotBlank(message = "El ID de la caja es obligatorio")

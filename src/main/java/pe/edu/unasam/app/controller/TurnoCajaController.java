@@ -32,6 +32,13 @@ public class TurnoCajaController {
         return ResponseEntity.ok(turnoCajaService.listarTodos());
     }
 
+    // Turno abierto del usuario que inició sesión (204 si no tiene ninguno)
+    @GetMapping("/mio")
+    public ResponseEntity<TurnoCajaResponseDTO> miTurno() {
+        TurnoCajaResponseDTO turno = turnoCajaService.miTurnoAbierto();
+        return turno == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(turno);
+    }
+
     // Resumen para el arqueo: inicial, ventas en efectivo, otros medios, movimientos y esperado
     @GetMapping("/{id}/resumen")
     public ResponseEntity<TurnoCajaResumenDTO> resumen(@PathVariable Long id) {

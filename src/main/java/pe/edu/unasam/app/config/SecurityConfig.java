@@ -39,7 +39,6 @@ import java.util.List;
 public class SecurityConfig {
 
     private static final String DUENO = "DUENO";
-    private static final String CAJERO = "CAJERO";
 
     @Bean
     public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
@@ -55,25 +54,28 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
 
-                        // ---- Caja: abrir/cerrar turno y movimientos (cajero o dueño)
-                        .requestMatchers(HttpMethod.POST, "/api/turnos-caja/**").hasAnyRole(CAJERO, DUENO)
-                        .requestMatchers(HttpMethod.PUT, "/api/turnos-caja/**").hasAnyRole(CAJERO, DUENO)
-                        .requestMatchers("/api/movimientos-caja/**").hasAnyRole(CAJERO, DUENO)
+                        // ---- Caja: cada usuario abre, cierra y registra movimientos en
+                        //      SU turno (los servicios validan que el turno sea propio)
+                        .requestMatchers(HttpMethod.POST, "/api/turnos-caja/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/turnos-caja/**").authenticated()
+                        .requestMatchers("/api/movimientos-caja/**").authenticated()
 
-                        // ---- Anular ventas: cajero (turno abierto) o dueño; nunca el vendedor
-                        .requestMatchers(HttpMethod.POST, "/api/ventas/*/anular").hasAnyRole(CAJERO, DUENO)
+                        // ---- Anular ventas: dueño siempre; cajero con el turno abierto;
+                        //      vendedor solo sus ventas con su turno abierto (ver VentasServiceImpl)
+                        .requestMatchers(HttpMethod.POST, "/api/ventas/*/anular").authenticated()
 
                         // ---- Vender (cualquier usuario del personal)
                         .requestMatchers("/api/auth/**", "/api/ventas/**", "/api/clientes/**", "/api/consultas/**")
                                 .authenticated()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/productos/**", "/api/series/**", "/api/metodo-pago/**",
+                                "/api/productos/catalogo-venta", "/api/series/**", "/api/metodo-pago/**",
                                 "/api/tipo-comprobante/**", "/api/categoria-productos/**",
                                 "/api/estado-producto/**", "/api/calidad-producto/**",
                                 "/api/turnos-caja/**", "/api/caja/**", "/api/colaboradores/**")
                                 .authenticated()
 
                         // ---- Todo lo demás (compras, proveedores, personal, usuarios,
+                        //      la lista de productos con precio de compra,
                         //      cambios en productos y catálogos...): solo el dueño
                         .anyRequest().hasRole(DUENO))
                 .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorDeRoles())));

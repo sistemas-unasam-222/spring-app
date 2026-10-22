@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.config.UsuarioActual;
 import java.math.RoundingMode;
 import java.math.BigDecimal;
 import pe.edu.unasam.app.repository.VentasRepository;
@@ -47,8 +48,19 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         Caja caja = cajaRepository.findById(request.getIdCaja())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Caja no encontrada"));
 
-        Colaboradores colaborador = colaboradoresRepository.findById(request.getIdColaborador())
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Colaborador no encontrado"));
+        // El turno es de quien lo abre; solo el dueño puede abrirlo a nombre de otro
+        Long idColaborador = UsuarioActual.esDueno() && request.getIdColaborador() != null
+                ? request.getIdColaborador()
+                : UsuarioActual.id();
+        if (idColaborador == null)
+            throw new ReglaDeNegocioExeption("No se pudo identificar al usuario que abre la caja.");
+
+        if (turnoCajaRepository.existsByColaboradorIdterceroAndCierreIsNull(idColaborador))
+            throw new ReglaDeNegocioExeption("Ya tienes un turno de caja abierto. Ciérralo antes de abrir otro.");
+
+        Colaboradores colaborador = colaboradoresRepository.findById(idColaborador)
+                .orElseThrow(() -> new ReglaDeNegocioExeption(
+                        "Tu usuario no está registrado como colaborador: no puede abrir caja."));
 
         TurnoCaja turno = new TurnoCaja();
         turno.setMontoInicial(request.getMontoInicial());
@@ -85,6 +97,12 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
             throw new ReglaDeNegocioExeption("Este turno de caja ya fue cerrado anteriormente.");
         }
 
+        // Cada uno trabaja en su propio turno; el dueño puede en cualquiera
+        if (!UsuarioActual.esDueno()
+                && !java.util.Objects.equals(turnoExistente.getColaborador().getIdtercero(), UsuarioActual.id())) {
+            throw new ReglaDeNegocioExeption("Solo puedes cerrar tu propio turno de caja.");
+        }
+
         // El monto del sistema lo calcula el backend (solo efectivo + movimientos)
         BigDecimal esperado = calcularResumen(turnoExistente).getEsperadoEnCaja();
         BigDecimal diferencia = request.getMontoFinal().subtract(esperado).setScale(2, RoundingMode.HALF_UP);
@@ -104,6 +122,14 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         return mapearAResponse(turnoCajaRepository.save(turnoExistente));
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public TurnoCajaResponseDTO miTurnoAbierto() {
+        Long id = UsuarioActual.id();
+        if (id == null) return null;
+        return turnoCajaRepository.turnoAbiertoDe(id).map(this::mapearAResponse).orElse(null);
+    }
 
     @Override
     @Transactional(readOnly = true)

@@ -12,4 +12,5 @@ public interface TurnoCajaService {
     List<TurnoCajaResponseDTO> listarTodos();
     TurnoCajaResponseDTO actualizar(Long id, TurnoCajaUpdateRequestDTO request); // Cierre
     TurnoCajaResumenDTO resumen(Long id); // Datos para el arqueo
+    TurnoCajaResponseDTO miTurnoAbierto(); // Turno abierto del usuario logueado (o null)
 }

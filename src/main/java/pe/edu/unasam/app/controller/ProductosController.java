@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.controller;
 
+import pe.edu.unasam.app.dto.response.ProductoVentaDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,12 @@ public class ProductosController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductosResponseDTO> obtener(@PathVariable String id) {
         return ResponseEntity.ok(productosService.obtener(id));
+    }
+
+    // Catálogo para cajero y vendedor: vender y consultar, sin precio de compra
+    @GetMapping("/catalogo-venta")
+    public ResponseEntity<List<ProductoVentaDTO>> catalogoVenta() {
+        return ResponseEntity.ok(productosService.listarParaVenta());
     }
 
     @GetMapping("/stock-bajo")

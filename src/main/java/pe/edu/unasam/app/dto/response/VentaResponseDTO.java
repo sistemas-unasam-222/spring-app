@@ -31,6 +31,7 @@ public class VentaResponseDTO {
     private ResumenPagoDTO resumenPago;
     private List<DetalleResponse> detalles;
     private String estado;           // EMITIDA o ANULADA
+    private Long idUsuario;          // usuario que registró la venta
     private AnulacionDTO anulacion;  // solo si está anulada
 
     @Getter
