@@ -37,6 +37,34 @@ public class VentasServiceImpl implements VentasService {
     private final UsuariosRespository usuariosRespository;
     private final KardexService kardexService;
 
+    /**
+     * Regla de negocio del cliente según el comprobante:
+     * - Boleta simple: siempre a "Cliente varios" (sin DNI).
+     * - Boleta: cliente identificado con su DNI (no "Cliente varios").
+     * - Factura: cliente con RUC (nunca "Cliente varios").
+     */
+    static void validarClienteSegunComprobante(Series serie, Clientes cliente) {
+        TipoComprobante tipo = (TipoComprobante) Hibernate.unproxy(serie.getTipoComprobante());
+        // "BOLETA_SIMPLE", "Boleta simple"... -> "BOLETASIMPLE"
+        String nombreTipo = tipo.getTipoComprobante().toUpperCase().replaceAll("[^A-Z]", "");
+        Terceros tercero = (Terceros) Hibernate.unproxy(cliente.getTercero());
+        boolean esClienteVarios = tercero instanceof Personas p
+                && ClientesServiceImpl.DNI_CLIENTE_VARIOS.equals(p.getDni());
+
+        if (nombreTipo.equals("BOLETASIMPLE")) {
+            if (!esClienteVarios)
+                throw new ReglaDeNegocioExeption("La boleta simple solo se emite a Cliente varios. "
+                        + "Para poner los datos del cliente usa Boleta.");
+        } else if (nombreTipo.equals("BOLETA")) {
+            if (esClienteVarios || !(tercero instanceof Personas))
+                throw new ReglaDeNegocioExeption("La boleta necesita un cliente con DNI. "
+                        + "Para vender sin DNI usa Boleta simple.");
+        } else if (nombreTipo.equals("FACTURA")) {
+            if (esClienteVarios || !(tercero instanceof Empresas))
+                throw new ReglaDeNegocioExeption("La factura necesita un cliente con RUC.");
+        }
+    }
+
     @Override
     @Transactional
     public VentaResponseDTO crearVenta(VentaRequestDTO request) {
@@ -59,6 +87,8 @@ public class VentasServiceImpl implements VentasService {
 
         Clientes cliente = clientesRepository.findById(request.getIdCliente())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Cliente no encontrado con ID: " + request.getIdCliente()));
+
+        validarClienteSegunComprobante(serie, cliente);
 
         MetodoPago metodoPago = metodoPagoRepository.findById(request.getIdMetodoPago())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Método de pago no encontrado con ID: " + request.getIdMetodoPago()));
