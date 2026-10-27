@@ -11,3 +11,4 @@ docker-compose*.yml
 Dockerfile
 .env
 .env.*
+railway.json

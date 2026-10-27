@@ -24,9 +24,11 @@ USER app
 
 COPY --from=build /workspace/target/*.jar app.jar
 
+# Railway inyecta PORT; en local usamos 8080 por defecto
+ENV PORT=8080
 EXPOSE 8080
 
-# Opciones de la JVM (se pueden sobreescribir desde compose)
+# Opciones de la JVM (se pueden sobreescribir desde compose o Railway)
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+UseG1GC"
 
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${PORT} -jar /app/app.jar"]
