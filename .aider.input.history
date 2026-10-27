@@ -61,3 +61,153 @@
 
 # 2026-10-26 23:22:13.640275
 +/run git diff f62beab main
+
+# 2026-10-26 23:40:36.417395
++en la rama main, agregale a gitignore para que no suba los archivos de aider, y tambien crea le docker compose y el docker yml para generar la imagen del backend
+
+# 2026-10-26 23:41:15.648379
++/drop .gitignore
+
+# 2026-10-26 23:41:27.721438
++/clear
+
+# 2026-10-26 23:41:56.750125
++/exit
+
+# 2026-10-26 23:43:01.367741
++Y
+
+# 2026-10-26 23:43:23.796246
++/add .gitignore pom.xml
+
+# 2026-10-26 23:45:33.587596
++agregale a git ignore para que no suba los archivos generados por aider al repositorio, ademas genera los atchivos docker compose y docker yml, para generar  la imagen del backend la palicacion /add application.properties 
+
+# 2026-10-26 23:45:38.813028
++Y
+
+# 2026-10-26 23:46:32.808272
++/run cp .env.example .env
+
+# 2026-10-26 23:46:32.808332
++/run cp .env.example .env
+
+# 2026-10-26 23:46:32.938634
++/run docker compose up --build -d
+
+# 2026-10-26 23:46:32.938718
++/run docker compose up --build -d
+
+# 2026-10-26 23:46:33.195769
++/run docker compose logs -f backend
+
+# 2026-10-26 23:46:33.195826
++/run docker compose logs -f backend
+
+# 2026-10-26 23:46:37.560376
++Y
+
+# 2026-10-26 23:51:26.396013
++ahora genera la imagen para subir a hostin, el hostin se llama railway
+
+# 2026-10-26 23:51:38.270636
++Y
+
+# 2026-10-26 23:51:48.219334
++/run docker build -t unasam-app-backend:latest .
+
+# 2026-10-26 23:51:48.219461
++/run docker build -t unasam-app-backend:latest .
+
+# 2026-10-26 23:51:48.470901
++/run docker run --rm -p 8080:8080 --env-file .env unasam-app-backend:latest
+
+# 2026-10-26 23:51:48.470981
++/run docker run --rm -p 8080:8080 --env-file .env unasam-app-backend:latest
+
+# 2026-10-26 23:51:51.368190
++Y
+
+# 2026-10-26 23:52:41.259488
++como lo subo al repositorio explica paso a paso
+
+# 2026-10-26 23:53:15.619453
++como subo la imagen al hosting railway
+
+# 2026-10-26 23:54:31.729887
++Y
+
+# 2026-10-26 23:54:31.731711
++/run git add Dockerfile docker-compose.yml docker-compose.dev.yml .dockerignore .env.example railway.json .gitignore
+
+# 2026-10-26 23:54:31.731727
++/run git add Dockerfile docker-compose.yml docker-compose.dev.yml .dockerignore .env.example railway.json .gitignore
+
+# 2026-10-26 23:54:31.857368
++/run git commit -m "feat: configurar despliegue en Railway con Dockerfile y railway.json"
+
+# 2026-10-26 23:54:31.857469
++/run git commit -m "feat: configurar despliegue en Railway con Dockerfile y railway.json"
+
+# 2026-10-26 23:54:31.991691
++/run git push origin main
+
+# 2026-10-26 23:54:31.991718
++/run git push origin main
+
+# 2026-10-26 23:54:49.041043
++Y
+
+# 2026-10-26 23:54:51.994340
++/run sudo systemctl start docker
+
+# 2026-10-26 23:54:51.994383
++/run sudo systemctl start docker
+
+# 2026-10-26 23:55:09.536297
++Y
+
+# 2026-10-26 23:55:12.796190
++/run docker build -t TU_USUARIO_DOCKERHUB/unasam-app-backend:latest .
+
+# 2026-10-26 23:55:12.796243
++/run docker build -t TU_USUARIO_DOCKERHUB/unasam-app-backend:latest .
+
+# 2026-10-26 23:55:15.609279
++Y
+
+# 2026-10-26 23:55:17.841440
++/run docker login
+
+# 2026-10-26 23:55:17.841512
++/run docker login
+
+# 2026-10-26 23:58:09.614424
++/run docker push TU_USUARIO_DOCKERHUB/unasam-app-backend:latest
+
+# 2026-10-26 23:58:09.614467
++/run docker push TU_USUARIO_DOCKERHUB/unasam-app-backend:latest
+
+# 2026-10-26 23:58:15.726500
++Y
+
+# 2026-10-27 01:50:46.442305
++hice cambios en el main, subelo al main, y haz un comit diciendo que es la aplicacion en la version 1.0.1
+
+# 2026-10-27 01:50:54.314128
++Y
+
+# 2026-10-27 01:50:54.315939
++/run git status
+
+# 2026-10-27 01:50:54.315955
++/run git status
+
+# 2026-10-27 01:50:56.924464
++Y
+
+# 2026-10-27 01:50:59.498204
++/run git add .
+
+# 2026-10-27 01:50:59.498232
++/run git add .
