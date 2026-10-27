@@ -31,4 +31,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Aider ###
 .aider*
+.aider.chat.history.md
+.aider.input.history
+.aider.llm.history
+.aider.tags.cache.v*
+.aider.tags.cache.v*/
+
+### Entorno local ###
+.env
+.env.*
+!.env.example
