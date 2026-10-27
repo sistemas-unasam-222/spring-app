@@ -49,16 +49,6 @@ public class ColaboradoresServiceImpl implements ColaboradoresService {
     }
 
     @Override
-
-    public ColaboradoresResponseDTO buscarColaboradorPorId(Long idTercero) {
-
-        Colaboradores colaboradores = colaboradoresRepository.findById(idTercero)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Colaborador no enconatrado con id: " + idTercero));
-
-        return toResponseColaboradores(colaboradores);
-    }
-
-    @Override
     public List<ColaboradoresResponseDTO> listarColaboradores() {
         return colaboradoresRepository.listarConTercero().stream().map(this::toResponseColaboradores).toList();
     }

@@ -24,11 +24,6 @@ public class EstadoCajaController {
         return new ResponseEntity<>(estadoCajaService.crear(request), HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<EstadoCajaResponseDTO> obtenerEstadoCaja(@PathVariable Long id) {
-        return ResponseEntity.ok(estadoCajaService.obtenerPorId(id));
-    }
-
     @GetMapping
     public ResponseEntity<List<EstadoCajaResponseDTO>> listarEstadosCaja() {
         return ResponseEntity.ok(estadoCajaService.listarTodos());
@@ -41,9 +36,4 @@ public class EstadoCajaController {
         return ResponseEntity.ok(estadoCajaService.actualizar(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarEstadoCaja(@PathVariable Long id) {
-        estadoCajaService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
 }

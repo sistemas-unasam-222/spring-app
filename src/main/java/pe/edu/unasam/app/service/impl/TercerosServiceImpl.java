@@ -99,13 +99,6 @@ public class TercerosServiceImpl implements TerceroService {
 
 
     @Override
-    public TercerosResponseDTO buscarTerceroPorId(Long idTercero) {
-        Terceros tercero = tercerosRespository.findById(idTercero)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Tercero no encontrado."));
-        return toTercerosResponseDTO(tercero);
-    }
-
-    @Override
     public List<TercerosResponseDTO> listarTerceros() {
         // Primero los terceros: si los roles se cargaran antes, Hibernate dejaría
         // proxies genéricos de Terceros y se perderían los datos de Personas/Empresas.
@@ -129,16 +122,6 @@ public class TercerosServiceImpl implements TerceroService {
                         proveedores.get(t.getIdtercero()),
                         usuarios.get(t.getIdtercero())))
                 .toList();
-    }
-
-    @Override
-    public List<PersonasResponseDTO> listarPersonas() {
-        return personaRepository.findAll().stream().map(this::toPersonaResponseDTO).toList();
-    }
-
-    @Override
-    public List<EmpresasResponseDTO> listarEmpresas() {
-        return empresasRepository.findAll().stream().map(this::toEmpresaResponseDTO).toList();
     }
 
 

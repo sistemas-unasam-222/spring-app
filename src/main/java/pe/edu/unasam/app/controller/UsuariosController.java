@@ -31,16 +31,6 @@ public class UsuariosController {
         return ResponseEntity.ok(usuariosService.listar());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UsuariosResponseDTO> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(usuariosService.obtener(id));
-    }
-
-    @GetMapping("/por-username/{username}")
-    public ResponseEntity<UsuariosResponseDTO> obtenerPorUsername(@PathVariable String username) {
-        return ResponseEntity.ok(usuariosService.buscarPorUsername(username));
-    }
-
     @PatchMapping("/{id}")
     public ResponseEntity<UsuariosResponseDTO> actualizar(
             @PathVariable Long id,

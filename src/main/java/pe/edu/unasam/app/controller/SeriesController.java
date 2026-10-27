@@ -29,17 +29,6 @@ public class SeriesController {
         return ResponseEntity.ok(seriesService.listarTodas());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<SeriesResponseDTO> obtener(@PathVariable Integer id) {
-        return ResponseEntity.ok(seriesService.obtenerPorId(id));
-    }
-
-    // Útil para el Frontend: al elegir "Boleta", carga automáticamente solo las series de Boleta
-    @GetMapping("/tipo-comprobante/{idTipoComprobante}")
-    public ResponseEntity<List<SeriesResponseDTO>> listarPorTipo(@PathVariable Integer idTipoComprobante) {
-        return ResponseEntity.ok(seriesService.listarPorTipoComprobante(idTipoComprobante));
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<SeriesResponseDTO> actualizar(
             @PathVariable Integer id,
@@ -47,9 +36,4 @@ public class SeriesController {
         return ResponseEntity.ok(seriesService.actualizar(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        seriesService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
 }

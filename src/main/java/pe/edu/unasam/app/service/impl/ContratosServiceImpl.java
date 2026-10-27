@@ -86,11 +86,6 @@ public class ContratosServiceImpl implements ContratosService {
 
 
 
-    @Override
-    public List<ContratosResponseDTO> listarPorColaborador(Long idcolaborador) {
-        return contratosRepository.listarDeColaborador(idcolaborador).stream().map(this::toResponse).toList();
-    }
-
 
 
     @Override

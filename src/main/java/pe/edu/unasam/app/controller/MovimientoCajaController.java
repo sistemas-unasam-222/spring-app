@@ -24,16 +24,6 @@ public class MovimientoCajaController {
         return new ResponseEntity<>(movimientoCajaService.crear(request), HttpStatus.CREATED);
     }
 
-    @GetMapping
-    public ResponseEntity<List<MovimientoCajaResponseDTO>> listarMovimientos() {
-        return ResponseEntity.ok(movimientoCajaService.listarTodos());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<MovimientoCajaResponseDTO> obtenerMovimiento(@PathVariable Long id) {
-        return ResponseEntity.ok(movimientoCajaService.obtenerPorId(id));
-    }
-
     // Endpoint clave para que el Frontend muestre la lista de movimientos al cerrar la caja
     @GetMapping("/turno/{idTurno}")
     public ResponseEntity<List<MovimientoCajaResponseDTO>> listarPorTurno(@PathVariable Long idTurno) {

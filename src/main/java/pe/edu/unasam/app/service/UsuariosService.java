@@ -9,7 +9,6 @@ import java.util.List;
 public interface UsuariosService {
     UsuariosResponseDTO registrarUsuario(UsuariosRequestDTO usuariosRequestDTO);
     UsuariosResponseDTO obtener(Long idtercero);
-    UsuariosResponseDTO buscarPorUsername(String username);
     List<UsuariosResponseDTO> listar();
     UsuariosResponseDTO actualizarUrusario(Long idtercero, UsuarioRequestUpdateDTO usuarioRequestUpdateDTO);
 }

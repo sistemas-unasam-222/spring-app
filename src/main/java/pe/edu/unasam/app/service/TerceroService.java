@@ -16,13 +16,7 @@ public interface TerceroService {
 
     TercerosResponseDTO crearEmpresa(EmpresasRequestDTO empresasRequestDTO);
 
-    TercerosResponseDTO buscarTerceroPorId(Long idTercero);
-
     List<TercerosResponseDTO> listarTerceros();
-
-    List<PersonasResponseDTO> listarPersonas();
-
-    List<EmpresasResponseDTO> listarEmpresas();
 
     PersonasResponseDTO actualizarPersona(Long idTercero, PersonasUpdateRequestDTO personasUpdateRequestDTO);
 

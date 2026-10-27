@@ -19,7 +19,6 @@ import pe.edu.unasam.app.service.ComprasService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,18 +104,6 @@ public class ComprasServiceImpl implements ComprasService {
     @Override
     public List<ComprasResponseDTO> listar() {
         return comprasRepository.listarConDetalle().stream().map(this::toResponse).toList();
-    }
-
-    @Override
-    public List<ComprasResponseDTO> listarPorProveedor(Long idproveedor) {
-        return comprasRepository.listarDeProveedor(idproveedor).stream()
-                .map(this::toResponse).toList();
-    }
-
-    @Override
-    public List<ComprasResponseDTO> listarPorRango(LocalDate desde, LocalDate hasta) {
-        return comprasRepository.listarEntreFechas(desde, hasta).stream()
-                .map(this::toResponse).toList();
     }
 
     // ============================================================

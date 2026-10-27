@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface CajaService {
     CajaResponseDTO crear(CajaRequestDTO request);
-    CajaResponseDTO obtenerPorId(String id);
     List<CajaResponseDTO> listarTodas();
     CajaResponseDTO actualizar(String id, CajaUpdateRequestDTO request);
 }

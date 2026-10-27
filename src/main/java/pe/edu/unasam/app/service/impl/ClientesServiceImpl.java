@@ -12,14 +12,11 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
-import pe.edu.unasam.app.dto.request.ClientesRequestDTO;
-import pe.edu.unasam.app.dto.requestUpdate.ClientesUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.ClientesResponseDTO;
 import pe.edu.unasam.app.entity.Clientes;
 import pe.edu.unasam.app.entity.Empresas;
 import pe.edu.unasam.app.entity.Personas;
 import pe.edu.unasam.app.entity.Terceros;
-import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.repository.ClientesRepository;
 import pe.edu.unasam.app.repository.TercerosRespository;
@@ -42,30 +39,6 @@ public class ClientesServiceImpl implements ClientesService {
     // "Cliente varios": cliente genérico para ventas sin DNI
     public static final String DNI_CLIENTE_VARIOS = "00000000";
 
-    @Override
-    public ClientesResponseDTO guardarCliente(ClientesRequestDTO clientesRequestDTO) {
-
-        if (clientesRepository.existsById(clientesRequestDTO.getIdtercero()))
-            throw new RecursoDuplicadoExeption("El tercero ya es Cliente: " + clientesRequestDTO.getIdtercero());
-
-        Terceros terceros = tercerosRespository.findById(clientesRequestDTO.getIdtercero())
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("No se encontro tercero con id: " + clientesRequestDTO.getIdtercero()));
-
-        Clientes clientes = Clientes.builder()
-                .tercero(terceros)
-                .historial(clientesRequestDTO.getHistorial() != null ? clientesRequestDTO.getHistorial() : 0)
-                .build();
-
-        return toResponseClientes(clientesRepository.save(clientes));
-    }
-
-
-    @Override
-    public ClientesResponseDTO buscarPorId(Long idTercero) {
-        Clientes clientes = clientesRepository.findById(idTercero)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Cliente no encontrado: " + idTercero));
-        return toResponseClientes(clientes);
-    }
 
 
     @Override
@@ -148,16 +121,6 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public List<ClientesResponseDTO> listarClientes() {
         return clientesRepository.listarConTercero().stream().map(this::toResponseClientes).toList();
-    }
-
-    @Override
-    public ClientesResponseDTO actualizarCliente(Long idTercero, ClientesUpdateRequestDTO clientesUpdateRequestDTO) {
-        Clientes clientes = clientesRepository.findById(idTercero)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Cliente no encontrado: " + idTercero));
-
-        if (clientesUpdateRequestDTO.getHistorial() != null) clientes.setHistorial(clientesUpdateRequestDTO.getHistorial());
-
-        return toResponseClientes(clientesRepository.save(clientes));
     }
 
 

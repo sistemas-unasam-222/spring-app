@@ -24,11 +24,6 @@ public class CajaController {
         return new ResponseEntity<>(cajaService.crear(request), HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CajaResponseDTO> obtenerCaja(@PathVariable String id) {
-        return ResponseEntity.ok(cajaService.obtenerPorId(id));
-    }
-
     @GetMapping
     public ResponseEntity<List<CajaResponseDTO>> listarCajas() {
         return ResponseEntity.ok(cajaService.listarTodas());

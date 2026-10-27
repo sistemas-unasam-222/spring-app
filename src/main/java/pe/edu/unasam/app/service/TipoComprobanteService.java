@@ -7,8 +7,6 @@ import java.util.List;
 
 public interface TipoComprobanteService {
     TipoComprobanteResponseDTO crear(TipoComprobanteRequestDTO request);
-    TipoComprobanteResponseDTO obtenerPorId(Integer id);
     List<TipoComprobanteResponseDTO> listarTodos();
     TipoComprobanteResponseDTO actualizar(Integer id, TipoComprobanteUpdateRequestDTO request);
-    void eliminar(Integer id);
 }

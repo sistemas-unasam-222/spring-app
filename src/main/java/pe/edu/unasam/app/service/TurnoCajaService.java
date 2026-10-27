@@ -8,7 +8,6 @@ import java.util.List;
 
 public interface TurnoCajaService {
     TurnoCajaResponseDTO crear(TurnoCajaRequestDTO request); // Apertura
-    TurnoCajaResponseDTO obtenerPorId(Long id);
     List<TurnoCajaResponseDTO> listarTodos();
     TurnoCajaResponseDTO actualizar(Long id, TurnoCajaUpdateRequestDTO request); // Cierre
     TurnoCajaResumenDTO resumen(Long id); // Datos para el arqueo

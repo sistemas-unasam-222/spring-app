@@ -25,8 +25,4 @@ public interface ComprasRepository extends JpaRepository<Compras, Long>{
     List<Compras> listarEntreFechas(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 
 
-    List<Compras> findByProveedor_Idtercero(Long idproveedor);
-
-    List<Compras> findByFechaBetween(LocalDate desde, LocalDate hasta);
-
 }

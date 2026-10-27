@@ -12,5 +12,4 @@ public interface CargosService {
     List<CargosResponseDTO> listar();
     CargosResponseDTO actualizar(Integer id, CargosUpdateRequestDTO dto);
 
-    void eliminar(Integer id);
 }

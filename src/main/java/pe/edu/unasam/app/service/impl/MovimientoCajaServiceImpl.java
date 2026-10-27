@@ -55,14 +55,6 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
 
     @Override
     @Transactional(readOnly = true)
-    public MovimientoCajaResponseDTO obtenerPorId(Long id) {
-        MovimientoCaja movimiento = movimientoCajaRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Movimiento no encontrado con ID: " + id));
-        return mapearAResponse(movimiento);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<MovimientoCajaResponseDTO> listarTodos() {
         return movimientoCajaRepository.findAll().stream()
                 .map(this::mapearAResponse)

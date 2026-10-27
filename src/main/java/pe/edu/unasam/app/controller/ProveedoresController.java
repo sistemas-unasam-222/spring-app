@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.app.dto.request.ProveedoresRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.ProveedorRequestUpdateDTO;
 import pe.edu.unasam.app.dto.response.ProveedoresResponseDTO;
-import pe.edu.unasam.app.service.ProductosService;
 import pe.edu.unasam.app.service.ProveedoresService;
 
 import java.util.List;
@@ -29,11 +28,6 @@ public class ProveedoresController {
     @GetMapping
     public ResponseEntity<List<ProveedoresResponseDTO>> listar() {
         return ResponseEntity.ok(proveedoresService.listar());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<ProveedoresResponseDTO> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(proveedoresService.obtener(id));
     }
 
     @PatchMapping("/{id}")

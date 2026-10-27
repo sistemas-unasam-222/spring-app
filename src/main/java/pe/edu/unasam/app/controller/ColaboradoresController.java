@@ -33,12 +33,6 @@ public class ColaboradoresController {
         return ResponseEntity.ok(colaboradoresService.listarColaboradores());
     }
 
-    // optener colaborador por id
-    @GetMapping("/{id}")
-    public ResponseEntity<ColaboradoresResponseDTO> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(colaboradoresService.buscarColaboradorPorId(id));
-    }
-
     // actualizar un colaborador
     @PatchMapping("/{id}")
     public ResponseEntity<ColaboradoresResponseDTO> actualizar(

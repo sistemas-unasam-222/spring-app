@@ -34,14 +34,6 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
 
     @Override
     @Transactional(readOnly = true)
-    public MetodoPagoResponseDTO obtenerPorId(Integer id) {
-        MetodoPago metodoPago = metodoPagoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
-        return mapearAResponse(metodoPago);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<MetodoPagoResponseDTO> listarTodos() {
         return metodoPagoRepository.findAll().stream()
                 .map(this::mapearAResponse)
@@ -64,16 +56,6 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
 
         existente.setMetodoPago(request.getMetodoPago());
         return mapearAResponse(metodoPagoRepository.save(existente));
-    }
-
-    @Override
-    @Transactional
-    public void eliminar(Integer id) {
-        MetodoPago existente = metodoPagoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
-
-        // Postgres bloqueará la eliminación si ya hay ventas registradas con este método
-        metodoPagoRepository.delete(existente);
     }
 
     private MetodoPagoResponseDTO mapearAResponse(MetodoPago metodoPago) {

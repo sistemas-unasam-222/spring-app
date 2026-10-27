@@ -5,12 +5,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.app.dto.request.ProductosRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.ProductosUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.ProductosResponseDTO;
-import pe.edu.unasam.app.entity.Productos;
 import pe.edu.unasam.app.service.ImagenProductoService;
 import pe.edu.unasam.app.service.ProductosService;
 import org.springframework.http.MediaType;
@@ -38,21 +36,10 @@ public class ProductosController {
         return ResponseEntity.ok(productosService.listar());
     }
 
-    // 🔑 CAMBIO: @PathVariable String
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductosResponseDTO> obtener(@PathVariable String id) {
-        return ResponseEntity.ok(productosService.obtener(id));
-    }
-
     // Catálogo para cajero y vendedor: vender y consultar, sin precio de compra
     @GetMapping("/catalogo-venta")
     public ResponseEntity<List<ProductoVentaDTO>> catalogoVenta() {
         return ResponseEntity.ok(productosService.listarParaVenta());
-    }
-
-    @GetMapping("/stock-bajo")
-    public ResponseEntity<List<ProductosResponseDTO>> listarConStockBajo() {
-        return ResponseEntity.ok(productosService.listarConStockBajo());
     }
 
     // 🔑 CAMBIO: @PathVariable String
@@ -69,13 +56,6 @@ public class ProductosController {
             @PathVariable String id,
             @RequestParam("archivo") MultipartFile archivo) {
         return ResponseEntity.ok(imagenProductoService.subirImagen(id, archivo));
-    }
-
-    // 🔑 CAMBIO: @PathVariable String
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable String id) {
-        productosService.eliminar(id);
-        return ResponseEntity.noContent().build();
     }
 
 }

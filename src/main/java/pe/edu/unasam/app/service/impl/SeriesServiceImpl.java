@@ -44,24 +44,8 @@ public class SeriesServiceImpl implements SeriesService {
 
     @Override
     @Transactional(readOnly = true)
-    public SeriesResponseDTO obtenerPorId(Integer id) {
-        Series serie = seriesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Serie no encontrada con ID: " + id));
-        return mapearAResponse(serie);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<SeriesResponseDTO> listarTodas() {
         return seriesRepository.listarConTipo().stream()
-                .map(this::mapearAResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SeriesResponseDTO> listarPorTipoComprobante(Integer idTipoComprobante) {
-        return seriesRepository.findByTipoComprobante_IdTipoComprobante(idTipoComprobante).stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());
     }
@@ -88,14 +72,6 @@ public class SeriesServiceImpl implements SeriesService {
         existente.setTipoComprobante(tipoComprobante);
 
         return mapearAResponse(seriesRepository.save(existente));
-    }
-
-    @Override
-    @Transactional
-    public void eliminar(Integer id) {
-        Series existente = seriesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Serie no encontrada con ID: " + id));
-        seriesRepository.delete(existente);
     }
 
     private SeriesResponseDTO mapearAResponse(Series entidad) {

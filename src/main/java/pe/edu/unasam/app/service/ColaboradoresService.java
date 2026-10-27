@@ -10,8 +10,6 @@ public interface ColaboradoresService {
 
     ColaboradoresResponseDTO registrarColaborador(ColaboradoresRequestDTO colaboradoresRequestDTO);
 
-    ColaboradoresResponseDTO buscarColaboradorPorId(Long idTercero);
-
     List<ColaboradoresResponseDTO> listarColaboradores();
 
     ColaboradoresResponseDTO actualizarColaborador(Long idTercero, ColaboradoresUpdateRequestDTO colaboradoresUpdateRequestDTO);

@@ -18,7 +18,6 @@ import pe.edu.unasam.app.entity.Personas;
 import pe.edu.unasam.app.entity.Terceros;
 import pe.edu.unasam.app.entity.Usuarios;
 import pe.edu.unasam.app.exeption.CredencialesInvalidasExeption;
-import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.repository.UsuariosRespository;
 import pe.edu.unasam.app.service.AuthService;
 
@@ -66,14 +65,6 @@ public class AuthServiceImpl implements AuthService {
         datos.setToken(token);
         datos.setExpiraEn(expira);
         return datos;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public LoginResponseDTO usuarioActual(String nombreUsuario) {
-        return usuariosRespository.findByUsuario(nombreUsuario)
-                .map(this::mapear)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Usuario no encontrado: " + nombreUsuario));
     }
 
     // Acepta contraseñas en BCrypt. Si quedara alguna antigua en texto plano,

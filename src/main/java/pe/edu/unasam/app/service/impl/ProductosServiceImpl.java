@@ -23,7 +23,6 @@ import pe.edu.unasam.app.repository.ProductosRepository;
 import pe.edu.unasam.app.service.ProductosService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -117,12 +116,6 @@ public class ProductosServiceImpl implements ProductosService {
     }
 
     @Override
-    public List<ProductosResponseDTO> listarConStockBajo() {
-        return productosRepository.findProductosConStockBajo().stream()
-                .map(this::toResponse).toList();
-    }
-
-    @Override
     public ProductosResponseDTO actualizar(String id, ProductosUpdateRequestDTO dto) {  // 🔑 String
         Productos p = productosRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + id));
@@ -151,13 +144,6 @@ public class ProductosServiceImpl implements ProductosService {
         }
 
         return toResponse(productosRepository.save(p));
-    }
-
-    @Override
-    public void eliminar(String id) {   // 🔑 String
-        if (!productosRepository.existsById(id))
-            throw new RecursoNoEncontradoExeption("Producto no encontrado: " + id);
-        productosRepository.deleteById(id);
     }
 
     // Mapper

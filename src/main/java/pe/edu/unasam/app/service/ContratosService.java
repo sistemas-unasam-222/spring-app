@@ -11,7 +11,6 @@ public interface ContratosService {
     ContratosResponseDTO registrar(ContratosRequestDTO dto);
     ContratosResponseDTO obtener(Long idcontrato);
     List<ContratosResponseDTO> listar();
-    List<ContratosResponseDTO> listarPorColaborador(Long idcolaborador);
     ContratosResponseDTO actualizar(Long idcontrato, ContratosUpdateRequestDTO dto);
 
 

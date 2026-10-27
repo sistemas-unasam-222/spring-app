@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/turnos-caja")
@@ -26,12 +25,6 @@ public class TurnoCajaController {
         return new ResponseEntity<>(turnoCajaService.crear(request), HttpStatus.CREATED);
     }
 
-    // Listar todos los turnos
-    @GetMapping
-    public ResponseEntity<List<TurnoCajaResponseDTO>> listarTurnos() {
-        return ResponseEntity.ok(turnoCajaService.listarTodos());
-    }
-
     // Turno abierto del usuario que inició sesión (204 si no tiene ninguno)
     @GetMapping("/mio")
     public ResponseEntity<TurnoCajaResponseDTO> miTurno() {
@@ -43,12 +36,6 @@ public class TurnoCajaController {
     @GetMapping("/{id}/resumen")
     public ResponseEntity<TurnoCajaResumenDTO> resumen(@PathVariable Long id) {
         return ResponseEntity.ok(turnoCajaService.resumen(id));
-    }
-
-    // Obtener un turno específico
-    @GetMapping("/{id}")
-    public ResponseEntity<TurnoCajaResponseDTO> obtenerTurno(@PathVariable Long id) {
-        return ResponseEntity.ok(turnoCajaService.obtenerPorId(id));
     }
 
     // Cerrar / Arquear Caja

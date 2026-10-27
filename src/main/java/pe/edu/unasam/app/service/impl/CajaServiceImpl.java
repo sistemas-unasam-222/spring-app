@@ -43,14 +43,6 @@ public class CajaServiceImpl implements CajaService {
 
     @Override
     @Transactional(readOnly = true)
-    public CajaResponseDTO obtenerPorId(String id) {
-        Caja caja = cajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Caja no encontrada con ID: " + id));
-        return mapearAResponse(caja);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<CajaResponseDTO> listarTodas() {
         return cajaRepository.findAll().stream()
                 .map(this::mapearAResponse)

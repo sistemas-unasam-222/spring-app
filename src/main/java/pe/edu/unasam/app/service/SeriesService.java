@@ -8,9 +8,6 @@ import java.util.List;
 
 public interface SeriesService {
     SeriesResponseDTO crear(SeriesRequestDTO request);
-    SeriesResponseDTO obtenerPorId(Integer id);
     List<SeriesResponseDTO> listarTodas();
-    List<SeriesResponseDTO> listarPorTipoComprobante(Integer idTipoComprobante);
     SeriesResponseDTO actualizar(Integer id, SeriesUpdateRequestDTO request);
-    void eliminar(Integer id);
 }

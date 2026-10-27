@@ -32,17 +32,6 @@ public class ContratosController {
         return ResponseEntity.ok(contratosService.listar());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ContratosResponseDTO> obtener(@PathVariable Long id) {
-        return ResponseEntity.ok(contratosService.obtener(id));
-    }
-
-    @GetMapping("/colaborador/{idcolaborador}")
-    public ResponseEntity<List<ContratosResponseDTO>> listarPorColaborador(
-            @PathVariable Long idcolaborador) {
-        return ResponseEntity.ok(contratosService.listarPorColaborador(idcolaborador));
-    }
-
     // ---- ACTUALIZAR ----
     @PatchMapping("/{id}")
     public ResponseEntity<ContratosResponseDTO> actualizar(
@@ -51,12 +40,4 @@ public class ContratosController {
         return ResponseEntity.ok(contratosService.actualizar(id, dto));
     }
 
-    /*
-    // ---- ELIMINAR ----
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        contratosService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
-    */
 }

@@ -36,14 +36,6 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
 
     @Override
     @Transactional(readOnly = true)
-    public TipoComprobanteResponseDTO obtenerPorId(Integer id) {
-        TipoComprobante entidad = tipoComprobanteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
-        return mapearAResponse(entidad);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<TipoComprobanteResponseDTO> listarTodos() {
         return tipoComprobanteRepository.findAll().stream()
                 .map(this::mapearAResponse)
@@ -66,14 +58,6 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
 
         existente.setTipoComprobante(nombreLimpio);
         return mapearAResponse(tipoComprobanteRepository.save(existente));
-    }
-
-    @Override
-    @Transactional
-    public void eliminar(Integer id) {
-        TipoComprobante existente = tipoComprobanteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
-        tipoComprobanteRepository.delete(existente);
     }
 
     private TipoComprobanteResponseDTO mapearAResponse(TipoComprobante entidad) {

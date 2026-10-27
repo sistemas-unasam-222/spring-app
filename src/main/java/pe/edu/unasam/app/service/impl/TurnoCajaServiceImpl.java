@@ -74,14 +74,6 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
 
     @Override
     @Transactional(readOnly = true)
-    public TurnoCajaResponseDTO obtenerPorId(Long id) {
-        TurnoCaja turno = turnoCajaRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
-        return mapearAResponse(turno);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<TurnoCajaResponseDTO> listarTodos() {
         return turnoCajaRepository.listarConCaja().stream()
                 .map(this::mapearAResponse)

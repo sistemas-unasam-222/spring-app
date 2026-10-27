@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface MovimientoCajaService {
     MovimientoCajaResponseDTO crear(MovimientoCajaRequestDTO request);
-    MovimientoCajaResponseDTO obtenerPorId(Long id);
     List<MovimientoCajaResponseDTO> listarTodos();
     List<MovimientoCajaResponseDTO> listarPorTurno(Long idTurnoCaja);
     MovimientoCajaResponseDTO actualizar(Long id, MovimientoCajaUpdateRequestDTO request);

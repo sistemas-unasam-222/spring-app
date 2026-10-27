@@ -24,10 +24,6 @@ public interface ContratosRepository extends JpaRepository<Contratos, Long> {
     List<Contratos> listarDeColaborador(@Param("idColaborador") Long idColaborador);
 
 
-    List<Contratos> findByColaborador_Idtercero(Long idtercero);
-
-    List<Contratos> findByEstadoContrato_IdEstadoContrato(Integer idEstado);
-
     /**
      * Verifica si el colaborador ya tiene un contrato ACTIVO.
      * Se considera ACTIVO si hoy está entre fechaInicio y fechaFin.

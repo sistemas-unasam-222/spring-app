@@ -29,26 +29,10 @@ public class CargosController {
         return ResponseEntity.ok(cargosService.listar());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CargosResponseDTO> obtener(@PathVariable Integer id) {
-        return ResponseEntity.ok(cargosService.obtener(id));
-    }
-
     @PatchMapping("/{id}")
     public ResponseEntity<CargosResponseDTO> actualizar(
             @PathVariable Integer id,
             @Valid @RequestBody CargosUpdateRequestDTO dto) {
         return ResponseEntity.ok(cargosService.actualizar(id, dto));
     }
-
-
-    /*
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        cargosService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
-     */
-
-
 }

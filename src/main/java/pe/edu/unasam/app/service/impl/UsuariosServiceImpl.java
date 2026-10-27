@@ -62,13 +62,6 @@ public class UsuariosServiceImpl implements UsuariosService {
     }
 
     @Override
-    public UsuariosResponseDTO buscarPorUsername(String username) {
-        Usuarios usuarios = usuariosRespository.findByUsuario(username)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Usuario no encontrado: " + username));
-        return toResponseUsuarios(usuarios);
-    }
-
-    @Override
     public List<UsuariosResponseDTO> listar() {
         return usuariosRespository.listarConRol().stream().map(this::toResponseUsuarios).toList();
     }

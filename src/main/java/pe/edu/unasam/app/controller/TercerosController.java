@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.w3c.dom.stylesheets.LinkStyle;
 import pe.edu.unasam.app.dto.request.EmpresasRequestDTO;
 import pe.edu.unasam.app.dto.request.PersonasRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.EmpresasUpdateRequestDTO;
@@ -48,36 +47,8 @@ public class TercerosController {
         return ResponseEntity.ok(tercerosService.listarTerceros());
     }
 
-    // mostrar personas
-    @GetMapping("/personas")
-    public ResponseEntity<List<PersonasResponseDTO>> listarPersonas(){
-        return ResponseEntity.ok(tercerosService.listarPersonas());
-    }
-
-
-    // mostrar empresas
-    @GetMapping("/empresas")
-    public ResponseEntity<List<EmpresasResponseDTO>> listarEmpresas(){
-        return ResponseEntity.ok(tercerosService.listarEmpresas());
-    }
-
-    // obtener tercero por id
-    @GetMapping("/{id}")
-    public ResponseEntity<TercerosResponseDTO> obtenerTercero(@PathVariable Long id) {
-        return ResponseEntity.ok(tercerosService.buscarTerceroPorId(id));
-    }
 
     /*
-
-    @GetMapping("/personas/{id}")
-    public ResponseEntity<PersonasResponseDTO> obtenerPersona(@PathVariable Long id) {
-        return ResponseEntity.ok(tercerosService.obtenerPersona(id));
-    }
-
-    @GetMapping("/empresas/{id}")
-    public ResponseEntity<EmpresasResponseDTO> obtenerEmpresa(@PathVariable Long id) {
-        return ResponseEntity.ok(tercerosService.obtenerEmpresa(id));
-    }
 
      */
 

@@ -35,14 +35,6 @@ public class EstadoCajaServiceImpl implements EstadoCajaService {
 
     @Override
     @Transactional(readOnly = true)
-    public EstadoCajaResponseDTO obtenerPorId(Long id) {
-        EstadoCaja estadoCaja = estadoCajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Estado de caja no encontrado con ID: " + id));
-        return mapearAResponse(estadoCaja);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<EstadoCajaResponseDTO> listarTodos() {
         return estadoCajaRepository.findAll().stream()
                 .map(this::mapearAResponse)
@@ -67,17 +59,6 @@ public class EstadoCajaServiceImpl implements EstadoCajaService {
         EstadoCaja actualizado = estadoCajaRepository.save(existente);
 
         return mapearAResponse(actualizado);
-    }
-
-    @Override
-    @Transactional
-    public void eliminar(Long id) {
-        EstadoCaja existente = estadoCajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Estado de caja no encontrado con ID: " + id));
-
-        // El RDBMS (PostgreSQL) bloqueará la eliminación si el estado está en uso por alguna Caja,
-        // lanzando una DataIntegrityViolationException.
-        estadoCajaRepository.delete(existente);
     }
 
     // Mapper manual con Builder

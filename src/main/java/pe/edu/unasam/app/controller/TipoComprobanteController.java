@@ -24,11 +24,6 @@ public class TipoComprobanteController {
         return new ResponseEntity<>(tipoComprobanteService.crear(request), HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<TipoComprobanteResponseDTO> obtenerTipoComprobante(@PathVariable Integer id) {
-        return ResponseEntity.ok(tipoComprobanteService.obtenerPorId(id));
-    }
-
     @GetMapping
     public ResponseEntity<List<TipoComprobanteResponseDTO>> listarTiposComprobante() {
         return ResponseEntity.ok(tipoComprobanteService.listarTodos());
@@ -41,9 +36,4 @@ public class TipoComprobanteController {
         return ResponseEntity.ok(tipoComprobanteService.actualizar(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarTipoComprobante(@PathVariable Integer id) {
-        tipoComprobanteService.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
 }

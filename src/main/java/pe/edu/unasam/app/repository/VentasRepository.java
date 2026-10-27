@@ -36,9 +36,6 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
             + "FROM Ventas v JOIN v.metodoPago mp WHERE v.turnoCaja.idTurnoCaja = :idTurno AND v.estado = 'EMITIDA'")
     TotalesVentasTurno totalesDelTurno(@Param("idTurno") Long idTurno);
 
-    // Lista las ventas desde la más reciente hasta la más antigua
-    List<Ventas> findAllByOrderByIdVentaDesc();
-
     // Trae cada venta con todo lo que necesita la respuesta (serie, tipo de
     // comprobante, método de pago, turno, cliente con su tercero, detalles y
     // productos) en UNA sola consulta, en lugar de varias consultas por venta.

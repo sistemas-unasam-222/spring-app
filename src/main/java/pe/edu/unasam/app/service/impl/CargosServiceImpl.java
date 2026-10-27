@@ -55,14 +55,6 @@ public class CargosServiceImpl implements CargosService {
         return toResponse(cargosRepository.save(c));
     }
 
-    @Override
-    public void eliminar(Integer id) {
-        if (!cargosRepository.existsById(id))
-            throw new RecursoNoEncontradoExeption("Cargo no encontrado: " + id);
-        cargosRepository.deleteById(id);
-
-    }
-
 
     private CargosResponseDTO toResponse(Cargos c) {
         return CargosResponseDTO.builder()

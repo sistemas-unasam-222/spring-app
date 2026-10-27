@@ -5,10 +5,8 @@ import pe.edu.unasam.app.dto.response.ProductoTiendaDTO;
 import pe.edu.unasam.app.dto.request.ProductosRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.ProductosUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.ProductosResponseDTO;
-import pe.edu.unasam.app.entity.Productos;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ProductosService {
 
@@ -21,9 +19,7 @@ public interface ProductosService {
 
     // Catálogo para el personal que vende (sin precio de compra ni stock mínimo)
     List<ProductoVentaDTO> listarParaVenta();
-    List<ProductosResponseDTO> listarConStockBajo();
     ProductosResponseDTO actualizar(String id, ProductosUpdateRequestDTO dto); // 🔑 String
-    void eliminar(String id);
 }
 
 

@@ -21,8 +21,4 @@ public class EstadoContratoController {
         return ResponseEntity.ok(estadoContratoService.listar());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<EstadoContratoResponseDTO> obtener(@PathVariable Integer id) {
-        return ResponseEntity.ok(estadoContratoService.obtener(id));
-    }
 }

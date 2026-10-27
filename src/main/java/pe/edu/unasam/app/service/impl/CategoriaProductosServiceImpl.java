@@ -7,7 +7,6 @@ import pe.edu.unasam.app.repository.CategoriaProductosRepository;
 import pe.edu.unasam.app.service.CategoriaProductosService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,24 +25,4 @@ public class CategoriaProductosServiceImpl implements CategoriaProductosService 
         return categoriaProductosRepository.findAll();
     }
 
-    @Override
-    public Optional<CategoriaProductos> buscarCategoriaProductoPorNombre(String nombre) {
-        return categoriaProductosRepository.findByCategoriaProducto(nombre);
-    }
-
-    @Override
-    public Optional<CategoriaProductos> buscarCategoriaProductoPorId(Integer idCategoriaProducto) {
-        return categoriaProductosRepository.findById(idCategoriaProducto);
-    }
-
-    @Override
-    public CategoriaProductos actualizarCategoriaProductos(Integer idCategoriaProducto, CategoriaProductos categoriaProductos) {
-        return categoriaProductosRepository.findById(idCategoriaProducto)
-                .map(existente -> {
-                    existente.setCategoriaProducto(categoriaProductos.getCategoriaProducto());
-                    return categoriaProductosRepository.save(existente);
-                })
-                .orElseThrow(() -> new RuntimeException(
-                        "Categoría no encontrada con id: " + idCategoriaProducto));
-    }
 }
