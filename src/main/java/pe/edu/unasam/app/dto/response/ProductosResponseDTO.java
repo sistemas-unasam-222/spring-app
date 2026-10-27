@@ -12,6 +12,7 @@ public class ProductosResponseDTO {
     private String idproducto;
 
     private String nombreProducto;
+    private String imagen;              // enlace a la foto (null = sin foto)
     private BigDecimal precioCompra;
     private BigDecimal precioVenta;
     private Integer stockMinimo;

@@ -11,7 +11,10 @@ import pe.edu.unasam.app.dto.request.ProductosRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.ProductosUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.ProductosResponseDTO;
 import pe.edu.unasam.app.entity.Productos;
+import pe.edu.unasam.app.service.ImagenProductoService;
 import pe.edu.unasam.app.service.ProductosService;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -23,6 +26,7 @@ import java.util.List;
 public class ProductosController {
 
     private final ProductosService productosService;
+    private final ImagenProductoService imagenProductoService;
 
     @PostMapping
     public ResponseEntity<ProductosResponseDTO> registrar(@Valid @RequestBody ProductosRequestDTO dto) {
@@ -57,6 +61,14 @@ public class ProductosController {
             @PathVariable String id,
             @Valid @RequestBody ProductosUpdateRequestDTO dto) {
         return ResponseEntity.ok(productosService.actualizar(id, dto));
+    }
+
+    // Foto del producto (solo el dueño, ver SecurityConfig): sube o reemplaza
+    @PostMapping(value = "/{id}/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductosResponseDTO> subirImagen(
+            @PathVariable String id,
+            @RequestParam("archivo") MultipartFile archivo) {
+        return ResponseEntity.ok(imagenProductoService.subirImagen(id, archivo));
     }
 
     // 🔑 CAMBIO: @PathVariable String

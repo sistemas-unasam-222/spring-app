@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 public class ProductoTiendaDTO {
     private String idproducto;
     private String nombreProducto;
+    private String imagen;              // enlace a la foto (null = sin foto)
     private BigDecimal precioVenta;
     private Integer stockActual;
     private String categoriaProducto;

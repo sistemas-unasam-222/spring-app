@@ -25,6 +25,10 @@ public class Productos {
     @Column(name = "nombre_producto", nullable = false, length = 100)
     private String nombreProducto;
 
+    // Enlace a la foto en Cloudinary (null = sin foto)
+    @Column(name = "imagen_url", length = 255)
+    private String imagenUrl;
+
     @Column(name = "precio_compra", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioCompra;
 
