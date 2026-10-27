@@ -19,7 +19,8 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 .allowedOrigins(
                         "http://localhost:5173", // Para tu desarrollo local
-                        "https://react-app-production-0ba5.up.railway.app" // <- REEMPLAZA CON LA URL REAL DE TU FRONTEND
+                        "https://react-app-production-0ba5.up.railway.app", // <- REEMPLAZA CON LA URL REAL DE TU FRONTEND
+                        "https://ms-cristian.asia"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")

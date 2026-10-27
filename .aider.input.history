@@ -211,3 +211,57 @@
 
 # 2026-10-27 01:50:59.498232
 +/run git add .
+
+# 2026-10-27 01:51:02.536062
++Y
+
+# 2026-10-27 01:51:02.541357
++/run git commit -m "feat: aplicacion en la version 1.0.1"
+
+# 2026-10-27 01:51:02.541403
++/run git commit -m "feat: aplicacion en la version 1.0.1"
+
+# 2026-10-27 01:51:05.362992
++Y
+
+# 2026-10-27 01:51:07.342370
++/run git push origin main
+
+# 2026-10-27 01:51:07.342415
++/run git push origin main
+
+# 2026-10-27 01:51:32.930160
++Y
+
+# 2026-10-27 01:51:35.320649
++/run git log --oneline -5
+
+# 2026-10-27 01:51:35.320739
++/run git log --oneline -5
+
+# 2026-10-27 01:51:35.453887
++/run git status
+
+# 2026-10-27 01:51:35.453962
++/run git status
+
+# 2026-10-27 01:51:43.081023
++Y
+
+# 2026-10-27 01:51:45.383573
++/run docker build -t progm25/unasam-app-backend:latest .
+
+# 2026-10-27 01:51:45.383602
++/run docker build -t progm25/unasam-app-backend:latest .
+
+# 2026-10-27 01:54:01.827688
++/run docker push progm25/unasam-app-backend:latest
+
+# 2026-10-27 01:54:01.827757
++/run docker push progm25/unasam-app-backend:latest
+
+# 2026-10-27 01:54:34.203996
++Y
+
+# 2026-10-27 02:15:39.246065
++/exit
