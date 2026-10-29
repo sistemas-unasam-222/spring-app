@@ -24,5 +24,10 @@ public interface ComprasRepository extends JpaRepository<Compras, Long>{
     @Query(CONSULTA_COMPRA + "WHERE c.fecha BETWEEN :desde AND :hasta ORDER BY c.idcompra, d.iddetalleCompra")
     List<Compras> listarEntreFechas(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 
+    // Cantidad de compras de cada proveedor: [idtercero, cantidad]
+    @Query("SELECT c.proveedor.idtercero, COUNT(c) FROM Compras c GROUP BY c.proveedor.idtercero")
+    List<Object[]> contarPorProveedor();
+
+    long countByProveedor_Idtercero(Long idtercero);
 
 }

@@ -1,6 +1,11 @@
 package pe.edu.unasam.app.controller;
 
+import pe.edu.unasam.app.dto.response.TurnoCajaHistorialDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResumenDTO;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
 import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
@@ -30,6 +35,17 @@ public class TurnoCajaController {
     public ResponseEntity<TurnoCajaResponseDTO> miTurno() {
         TurnoCajaResponseDTO turno = turnoCajaService.miTurnoAbierto();
         return turno == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(turno);
+    }
+
+    // Historial de cierres entre dos fechas (por defecto, los últimos 30 días).
+    // El dueño ve todos; cada cajero/vendedor, solo los suyos.
+    @GetMapping("/historial")
+    public ResponseEntity<List<TurnoCajaHistorialDTO>> historial(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        LocalDate fin = hasta != null ? hasta : LocalDate.now(ZoneId.of("America/Lima"));
+        LocalDate inicio = desde != null ? desde : fin.minusDays(30);
+        return ResponseEntity.ok(turnoCajaService.historial(inicio, fin));
     }
 
     // Resumen para el arqueo: inicial, ventas en efectivo, otros medios, movimientos y esperado

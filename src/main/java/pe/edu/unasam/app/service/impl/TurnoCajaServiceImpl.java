@@ -1,6 +1,9 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.dto.response.TotalesMovimientosTurno;
 import pe.edu.unasam.app.dto.response.TotalesVentasTurno;
+import pe.edu.unasam.app.dto.response.VentasPorMetodoPago;
+import pe.edu.unasam.app.entity.Ventas;
 import pe.edu.unasam.app.config.UsuarioActual;
 import java.math.RoundingMode;
 import java.math.BigDecimal;
@@ -24,13 +27,24 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import org.hibernate.Hibernate;
+import pe.edu.unasam.app.dto.response.TurnoCajaHistorialDTO;
+import pe.edu.unasam.app.dto.response.VentasPorTurno;
+import pe.edu.unasam.app.entity.Empresas;
+import pe.edu.unasam.app.entity.Personas;
+import pe.edu.unasam.app.entity.Terceros;
 
 @Service
 @RequiredArgsConstructor
 public class TurnoCajaServiceImpl implements TurnoCajaService {
+
+    private static final ZoneId ZONA_NEGOCIO = ZoneId.of("America/Lima");
 
     private final TurnoCajaRepository turnoCajaRepository;
     private final CajaRepository cajaRepository;
@@ -74,10 +88,51 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TurnoCajaResponseDTO> listarTodos() {
-        return turnoCajaRepository.listarConCaja().stream()
-                .map(this::mapearAResponse)
-                .collect(Collectors.toList());
+    public List<TurnoCajaHistorialDTO> historial(LocalDate desde, LocalDate hasta) {
+        if (desde.isAfter(hasta))
+            throw new ReglaDeNegocioExeption("La fecha inicial no puede ser posterior a la final.");
+
+        // Días completos en hora de Perú: desde las 00:00 de 'desde' hasta las 00:00 del día siguiente a 'hasta'
+        OffsetDateTime inicio = desde.atStartOfDay(ZONA_NEGOCIO).toOffsetDateTime();
+        OffsetDateTime fin = hasta.plusDays(1).atStartOfDay(ZONA_NEGOCIO).toOffsetDateTime();
+        // El dueño ve todos los cierres; los demás, solo los suyos
+        Long idColaborador = UsuarioActual.esDueno() ? null : UsuarioActual.id();
+        if (!UsuarioActual.esDueno() && idColaborador == null) return List.of();
+
+        List<TurnoCaja> turnos = turnoCajaRepository.cerradosEntre(inicio, fin, idColaborador);
+        if (turnos.isEmpty()) return List.of();
+
+        // Ventas de todos los turnos en una sola consulta
+        Map<Long, VentasPorTurno> ventas = ventasRepository
+                .ventasDeTurnos(turnos.stream().map(TurnoCaja::getIdTurnoCaja).toList()).stream()
+                .collect(Collectors.toMap(VentasPorTurno::idTurnoCaja, v -> v));
+
+        return turnos.stream().map(t -> {
+            VentasPorTurno v = ventas.get(t.getIdTurnoCaja());
+            return TurnoCajaHistorialDTO.builder()
+                    .idTurnoCaja(t.getIdTurnoCaja())
+                    .apertura(t.getApertura())
+                    .cierre(t.getCierre())
+                    .idCaja(t.getCaja().getIdCaja())
+                    .nombreCaja(t.getCaja().getNombreCaja())
+                    .idColaborador(t.getColaborador().getIdtercero())
+                    .responsable(nombreDe(t.getColaborador()))
+                    .montoInicial(t.getMontoInicial())
+                    .totalVendido(v == null ? BigDecimal.ZERO : v.total())
+                    .cantidadVentas(v == null ? 0L : v.cantidad())
+                    .esperadoEnCaja(t.getMontoFinalSistema())
+                    .montoContado(t.getMontoFinal())
+                    .diferencia(t.getDiferenciaArqueo())
+                    .justificacion(t.getJustificacion())
+                    .build();
+        }).toList();
+    }
+
+    private static String nombreDe(Colaboradores colaborador) {
+        Terceros tercero = (Terceros) Hibernate.unproxy(colaborador.getTercero());
+        if (tercero instanceof Personas p) return p.getNombres() + " " + p.getApellidoPa();
+        if (tercero instanceof Empresas e) return e.getRazonSocial();
+        return "";
     }
 
     @Override
@@ -129,6 +184,11 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     public TurnoCajaResumenDTO resumen(Long id) {
         TurnoCaja turno = turnoCajaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
+        // Cada uno ve el resumen de sus turnos; el dueño, el de cualquiera
+        if (!UsuarioActual.esDueno()
+                && !java.util.Objects.equals(turno.getColaborador().getIdtercero(), UsuarioActual.id())) {
+            throw new ReglaDeNegocioExeption("Solo puedes ver el resumen de tus propios turnos de caja.");
+        }
         return calcularResumen(turno);
     }
 
@@ -138,7 +198,10 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         TotalesVentasTurno totales = ventasRepository.totalesDelTurno(id);
         BigDecimal efectivo = totales.efectivo();
         BigDecimal otros = totales.otrosMedios();
-        BigDecimal movimientos = movimientoCajaRepository.sumarPorTurno(id);
+        TotalesMovimientosTurno movs = movimientoCajaRepository.totalesDelTurno(id);
+        BigDecimal movimientos = movs.ingresos().subtract(movs.egresos());
+        List<VentasPorMetodoPago> porMetodo = ventasRepository.ventasPorMetodoDelTurno(id);
+        long cantidad = porMetodo.stream().mapToLong(VentasPorMetodoPago::cantidad).sum();
         return TurnoCajaResumenDTO.builder()
                 .idTurnoCaja(id)
                 .montoInicial(inicial)
@@ -146,6 +209,12 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
                 .ventasOtrosMedios(otros)
                 .movimientosNeto(movimientos)
                 .esperadoEnCaja(inicial.add(efectivo).add(movimientos).setScale(2, RoundingMode.HALF_UP))
+                .totalVentas(efectivo.add(otros))
+                .cantidadVentas(cantidad)
+                .ventasAnuladas(ventasRepository.countByTurnoCaja_IdTurnoCajaAndEstado(id, Ventas.ANULADA))
+                .otrosIngresos(movs.ingresos())
+                .otrosEgresos(movs.egresos())
+                .ventasPorMetodo(porMetodo)
                 .build();
     }
 
