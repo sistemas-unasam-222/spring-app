@@ -21,4 +21,12 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    // Comprueba que el token guardado en el navegador siga siendo válido:
+    // 204 si lo es; si venció o la clave cambió, Spring Security responde 401.
+    // El frontend lo llama antes de mostrar el panel.
+    @GetMapping("/sesion")
+    public ResponseEntity<Void> verificarSesion() {
+        return ResponseEntity.noContent().build();
+    }
+
 }
