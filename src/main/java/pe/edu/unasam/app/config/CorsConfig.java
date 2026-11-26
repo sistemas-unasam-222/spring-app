@@ -23,7 +23,7 @@ public class CorsConfig implements WebMvcConfigurer {
                         "https://ms-cristian.asia",
                         "https://www.ms-cristian.asia"
                 )
-                .allowedMethods("GET", "POST", "PUT","PATCH" , "DELETE", "OPTIONS")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);
     }
