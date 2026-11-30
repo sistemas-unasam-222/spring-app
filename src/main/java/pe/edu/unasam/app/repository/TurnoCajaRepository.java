@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.springframework.data.repository.query.Param;
@@ -19,6 +21,13 @@ public interface TurnoCajaRepository extends JpaRepository<TurnoCaja, Long> {
     // Turno abierto de un colaborador (con su caja en la misma consulta)
     @Query("SELECT t FROM TurnoCaja t JOIN FETCH t.caja WHERE t.colaborador.idtercero = :idColaborador AND t.cierre IS NULL")
     Optional<TurnoCaja> turnoAbiertoDe(@Param("idColaborador") Long idColaborador);
+
+    // SELECT ... FOR UPDATE del turno: el cierre espera a que termine una venta
+    // o movimiento en curso (y viceversa), así nada entra después de calcular
+    // lo esperado en caja
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM TurnoCaja t WHERE t.idTurnoCaja = :id")
+    Optional<TurnoCaja> bloquear(@Param("id") Long id);
 
     // Turnos cerrados abiertos entre dos momentos, con su caja y responsable en
     // una sola consulta. idColaborador null = de todos (solo el dueño).

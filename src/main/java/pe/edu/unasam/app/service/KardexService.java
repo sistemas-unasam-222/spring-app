@@ -16,6 +16,14 @@ public interface KardexService {
     void registrar(Productos producto, String tipo, int cantidad, String referencia,
                    String motivo, Long idVenta, Long idCompra);
 
+    /**
+     * Igual, pero con el stock resultante calculado por quien llama: hace falta
+     * cuando un mismo producto se repite en una venta o compra (cada línea
+     * deja un stock distinto, no el stock final del producto).
+     */
+    void registrar(Productos producto, String tipo, int cantidad, int stockResultante, String referencia,
+                   String motivo, Long idVenta, Long idCompra);
+
     List<MovimientoInventarioResponseDTO> kardexDeProducto(String idProducto);
 
     // Ajuste manual o merma: cambia el stock y lo deja en el kardex

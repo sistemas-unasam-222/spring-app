@@ -41,11 +41,14 @@ public interface ContratosRepository extends JpaRepository<Contratos, Long> {
 
     /**
      * Verifica solapamiento de fechas para evitar dos contratos superpuestos.
+     * Solo cuentan los contratos activos (estado 1): uno finalizado antes de
+     * tiempo no impide registrar el siguiente aunque sus fechas se crucen.
      */
     @Query("""
         SELECT COUNT(c) > 0 FROM Contratos c
         WHERE c.colaborador.idtercero = :idtercero
           AND c.idContrato <> :idExcluir
+          AND c.estadoContrato.idEstadoContrato = 1
           AND (c.fechaInicio <= :fechaFin AND c.fechaFin >= :fechaInicio)
         """)
     boolean existeSolapamiento(

@@ -33,12 +33,19 @@ public class KardexServiceImpl implements KardexService {
     @Transactional
     public void registrar(Productos producto, String tipo, int cantidad, String referencia,
                           String motivo, Long idVenta, Long idCompra) {
+        registrar(producto, tipo, cantidad, producto.getStockActual(), referencia, motivo, idVenta, idCompra);
+    }
+
+    @Override
+    @Transactional
+    public void registrar(Productos producto, String tipo, int cantidad, int stockResultante, String referencia,
+                          String motivo, Long idVenta, Long idCompra) {
         if (cantidad == 0) return;
         movimientoRepository.save(MovimientoInventario.builder()
                 .producto(producto)
                 .tipo(tipo)
                 .cantidad(cantidad)
-                .stockResultante(producto.getStockActual())
+                .stockResultante(stockResultante)
                 .referencia(referencia)
                 .motivo(motivo)
                 .idVenta(idVenta)

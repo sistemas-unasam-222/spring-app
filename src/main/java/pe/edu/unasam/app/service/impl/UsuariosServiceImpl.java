@@ -41,7 +41,7 @@ public class UsuariosServiceImpl implements UsuariosService {
         Terceros terceros = tercerosRespository.findById(usuariosRequestDTO.getIdtercero())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Tercero no encontrado: " + usuariosRequestDTO.getIdtercero()));
 
-        Roles roles = rolesRepository.findById(usuariosRequestDTO.getIdrol())
+        Roles roles = rolesRepository.findById(usuariosRequestDTO.getIdrol().longValue())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Rol no encontrado: " + usuariosRequestDTO.getIdrol()));
 
         Usuarios usuarios = Usuarios.builder()
@@ -76,7 +76,7 @@ public class UsuariosServiceImpl implements UsuariosService {
         if (usuarioRequestUpdateDTO.getPasswd() != null) usuarios.setPasswd(encriptarPassword(usuarioRequestUpdateDTO.getPasswd()));
 
         if (usuarioRequestUpdateDTO.getIdrol() != null) {
-            Roles rol = rolesRepository.findById(usuarioRequestUpdateDTO.getIdrol())
+            Roles rol = rolesRepository.findById(usuarioRequestUpdateDTO.getIdrol().longValue())
                     .orElseThrow(() -> new RecursoNoEncontradoExeption("Rol no encontrado: " + usuarioRequestUpdateDTO.getIdrol()));
             // Quitarle el rol Dueño al único Dueño habilitado dejaría el sistema sin administrador
             boolean dejaDeSerDueno = esDueno(usuarios) && !"DUENO".equals(AuthServiceImpl.codigoRol(rol.getRol()));

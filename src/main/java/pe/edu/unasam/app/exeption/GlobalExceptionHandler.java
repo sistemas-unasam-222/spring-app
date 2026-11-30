@@ -91,6 +91,11 @@ public class GlobalExceptionHandler {
             mensaje = "Uno de los datos es más largo de lo permitido";
         } else if (causa.contains("Check constraint")) {
             mensaje = "Uno de los datos no tiene un valor permitido";
+        } else if (causa.contains("uq_turno_colaborador_abierto")) {
+            // Dos aperturas simultáneas: la base deja pasar solo una
+            mensaje = "Ya tienes un turno de caja abierto. Ciérralo antes de abrir otro.";
+        } else if (causa.contains("uq_turno_caja_abierta")) {
+            mensaje = "Esa caja ya tiene un turno abierto.";
         } else if (causa.contains("Duplicate entry")) {
             mensaje = "Ya existe un registro con ese valor (dato repetido)";
         } else if (causa.contains("foreign key constraint")) {

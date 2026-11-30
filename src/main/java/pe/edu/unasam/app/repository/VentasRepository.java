@@ -15,12 +15,16 @@ import java.util.Optional;
 
 public interface VentasRepository extends JpaRepository<Ventas, Long> {
 
-    // Obtiene el último número (como String de 8 dígitos) emitido para una serie específica
-    @Query("SELECT MAX(v.numero) FROM Ventas v WHERE v.serie.idSerie = :idSerie")
-    Optional<String> obtenerUltimoNumeroPorSerie(@Param("idSerie") Integer idSerie);
+    // Último número emitido en una serie, como número (no como texto: así un
+    // valor raro guardado a mano no rompe el correlativo)
+    @Query("SELECT MAX(CAST(v.numero AS Long)) FROM Ventas v WHERE v.serie.idSerie = :idSerie")
+    Optional<Long> obtenerUltimoNumeroPorSerie(@Param("idSerie") Integer idSerie);
 
     // Verifica si ya existe la combinación de serie + número
     boolean existsBySerie_IdSerieAndNumero(Integer idSerie, String numero);
+
+    // ¿La serie ya tiene comprobantes emitidos?
+    boolean existsBySerie_IdSerie(Integer idSerie);
 
     // Efectivo y otros medios del turno en UNA consulta (ventas emitidas)
     @Query("SELECT new pe.edu.unasam.app.dto.response.TotalesVentasTurno("
@@ -46,6 +50,14 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
             + "FROM Ventas v WHERE v.turnoCaja.idTurnoCaja IN :ids AND v.estado = 'EMITIDA' "
             + "GROUP BY v.turnoCaja.idTurnoCaja")
     List<VentasPorTurno> ventasDeTurnos(@Param("ids") List<Long> ids);
+
+    // Ventas anuladas DESPUÉS de cerrar su turno (solo puede hacerlo el dueño).
+    // El cierre no se modifica: el historial muestra un aviso con estas ventas.
+    @Query("SELECT new pe.edu.unasam.app.dto.response.VentasPorTurno("
+            + "v.turnoCaja.idTurnoCaja, COUNT(v), COALESCE(SUM(v.total), 0)) "
+            + "FROM Ventas v WHERE v.turnoCaja.idTurnoCaja IN :ids AND v.estado = 'ANULADA' "
+            + "AND v.fechaAnulacion > v.turnoCaja.cierre GROUP BY v.turnoCaja.idTurnoCaja")
+    List<VentasPorTurno> anuladasDespuesDelCierre(@Param("ids") List<Long> ids);
 
     // Trae cada venta con todo lo que necesita la respuesta (serie, tipo de
     // comprobante, método de pago, turno, cliente con su tercero, detalles y

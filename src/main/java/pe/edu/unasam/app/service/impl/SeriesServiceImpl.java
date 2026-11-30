@@ -2,6 +2,8 @@ package pe.edu.unasam.app.service.impl;
 
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
+import pe.edu.unasam.app.repository.VentasRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +25,12 @@ public class SeriesServiceImpl implements SeriesService {
 
     private final SeriesRepository seriesRepository;
     private final TipoComprobanteRepository tipoComprobanteRepository;
+    private final VentasRepository ventasRepository;
 
     @Override
     @Transactional
     public SeriesResponseDTO crear(SeriesRequestDTO request) {
-        String codigoSerie = request.getSerie().trim().toUpperCase();
+        String codigoSerie = codigoValido(request.getSerie());
 
         if (seriesRepository.existsBySerieIgnoreCase(codigoSerie)) {
             throw new RecursoDuplicadoExeption("La serie '" + codigoSerie + "' ya está registrada.");
@@ -58,7 +61,7 @@ public class SeriesServiceImpl implements SeriesService {
         Series existente = seriesRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Serie no encontrada con ID: " + id));
 
-        String codigoSerie = request.getSerie().trim().toUpperCase();
+        String codigoSerie = codigoValido(request.getSerie());
 
         seriesRepository.findBySerieIgnoreCase(codigoSerie)
                 .ifPresent(encontrada -> {
@@ -70,10 +73,27 @@ public class SeriesServiceImpl implements SeriesService {
         TipoComprobante tipoComprobante = tipoComprobanteRepository.findById(request.getIdTipoComprobante())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de comprobante no encontrado con ID: " + request.getIdTipoComprobante()));
 
+        // Con ventas ya emitidas, cambiar el código o el tipo alteraría
+        // comprobantes que ya se entregaron: para otro tipo, crear otra serie
+        boolean cambia = !existente.getSerie().equalsIgnoreCase(codigoSerie)
+                || !existente.getTipoComprobante().getIdTipoComprobante().equals(tipoComprobante.getIdTipoComprobante());
+        if (cambia && ventasRepository.existsBySerie_IdSerie(id))
+            throw new ReglaDeNegocioExeption("La serie " + existente.getSerie()
+                    + " ya tiene ventas emitidas: no se puede cambiar su código ni su tipo. Crea una serie nueva.");
+
         existente.setSerie(codigoSerie);
         existente.setTipoComprobante(tipoComprobante);
 
         return mapearAResponse(seriesRepository.save(existente));
+    }
+
+    // Exactamente 4 letras o números ("  B1" pasaba la validación de tamaño
+    // con los espacios y quedaba como "B1")
+    private static String codigoValido(String serie) {
+        String codigo = serie == null ? "" : serie.trim().toUpperCase();
+        if (!codigo.matches("[A-Z0-9]{4}"))
+            throw new ReglaDeNegocioExeption("La serie debe tener exactamente 4 letras o números (ej. B001).");
+        return codigo;
     }
 
     private SeriesResponseDTO mapearAResponse(Series entidad) {

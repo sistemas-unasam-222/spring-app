@@ -14,8 +14,10 @@ import pe.edu.unasam.app.entity.CalidadProducto;
 import pe.edu.unasam.app.entity.CategoriaProductos;
 import pe.edu.unasam.app.entity.EstadoProducto;
 import pe.edu.unasam.app.entity.Productos;
+import pe.edu.unasam.app.util.Estados;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.repository.CalidadProductoRepository;
 import pe.edu.unasam.app.repository.CategoriaProductosRepository;
 import pe.edu.unasam.app.repository.EstadoProductoRepository;
@@ -82,9 +84,15 @@ public class ProductosServiceImpl implements ProductosService {
         return productosRepository.listarConDetalle().stream().map(this::toResponse).toList();
     }
 
+    // Un producto deshabilitado no aparece para vender ni en la tienda
+    private static boolean seOfrece(Productos p) {
+        return p.getEstadoProducto() == null || !Estados.productoDeshabilitado(p.getEstadoProducto().getEstadoProducto());
+    }
+
     @Override
     public List<ProductoVentaDTO> listarParaVenta() {
         return productosRepository.listarConDetalle().stream()
+                .filter(ProductosServiceImpl::seOfrece)
                 .map(p -> ProductoVentaDTO.builder()
                         .idproducto(p.getIdproducto())
                         .nombreProducto(p.getNombreProducto())
@@ -102,6 +110,7 @@ public class ProductosServiceImpl implements ProductosService {
     @Override
     public List<ProductoTiendaDTO> listarParaTienda() {
         return productosRepository.listarConDetalle().stream()
+                .filter(ProductosServiceImpl::seOfrece)
                 .map(p -> ProductoTiendaDTO.builder()
                         .idproducto(p.getIdproducto())
                         .nombreProducto(p.getNombreProducto())
@@ -121,10 +130,14 @@ public class ProductosServiceImpl implements ProductosService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + id));
 
         if (dto.getNombreProducto() != null) {
-            if (!p.getNombreProducto().equals(dto.getNombreProducto())
-                    && productosRepository.existsByNombreProducto(dto.getNombreProducto()))
-                throw new RecursoDuplicadoExeption("Ya existe un producto con nombre: " + dto.getNombreProducto());
-            p.setNombreProducto(dto.getNombreProducto());
+            String nombre = dto.getNombreProducto().trim();
+            if (nombre.isEmpty())
+                throw new ReglaDeNegocioExeption("El nombre del producto no puede quedar vacío.");
+            // MySQL compara sin distinguir mayúsculas: cambiar solo mayúsculas
+            // del propio nombre no es un duplicado
+            if (!p.getNombreProducto().equalsIgnoreCase(nombre) && productosRepository.existsByNombreProducto(nombre))
+                throw new RecursoDuplicadoExeption("Ya existe un producto con nombre: " + nombre);
+            p.setNombreProducto(nombre);
         }
         if (dto.getPrecioCompra() != null) p.setPrecioCompra(dto.getPrecioCompra());
         if (dto.getPrecioVenta() != null) p.setPrecioVenta(dto.getPrecioVenta());

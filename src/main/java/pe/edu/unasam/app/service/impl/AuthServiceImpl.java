@@ -18,6 +18,7 @@ import pe.edu.unasam.app.entity.Personas;
 import pe.edu.unasam.app.entity.Terceros;
 import pe.edu.unasam.app.entity.Usuarios;
 import pe.edu.unasam.app.exeption.CredencialesInvalidasExeption;
+import pe.edu.unasam.app.repository.ContratosRepository;
 import pe.edu.unasam.app.repository.UsuariosRespository;
 import pe.edu.unasam.app.service.AuthService;
 
@@ -33,6 +34,14 @@ public class AuthServiceImpl implements AuthService {
     private final UsuariosRespository usuariosRespository;
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
+    private final ContratosRepository contratosRepository;
+
+    // Exigir contrato vigente (activo y con la fecha de hoy dentro del rango)
+    // para que cajeros y vendedores inicien sesión. El dueño nunca lo necesita.
+    // Apagado por defecto: encenderlo (APP_LOGIN_EXIGIR_CONTRATO=true) recién
+    // cuando todo el personal tenga su contrato registrado.
+    @Value("${app.login.exigir-contrato:false}")
+    private boolean exigirContrato;
 
     @Value("${app.jwt.horas:12}")
     private long horasDeValidez;
@@ -52,6 +61,10 @@ public class AuthServiceImpl implements AuthService {
         // un extraño qué usuarios existen
         if (!Boolean.TRUE.equals(usuario.getActivo()))
             throw new CredencialesInvalidasExeption("Tu usuario está deshabilitado. Comunícate con el dueño.");
+
+        if (exigirContrato && !"DUENO".equals(codigoRol(usuario.getRol().getRol()))
+                && !contratosRepository.existeContratoActivo(usuario.getIdtercero()))
+            throw new CredencialesInvalidasExeption("No tienes un contrato vigente. Comunícate con el dueño.");
 
         Instant ahora = Instant.now();
         Instant expira = ahora.plus(Duration.ofHours(horasDeValidez));

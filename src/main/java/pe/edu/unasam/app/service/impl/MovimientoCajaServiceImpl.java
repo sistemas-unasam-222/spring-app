@@ -32,8 +32,9 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
     @Override
     @Transactional
     public MovimientoCajaResponseDTO crear(MovimientoCajaRequestDTO request) {
-        // 1. Buscar el turno
-        TurnoCaja turno = turnoCajaRepository.findById(request.getIdTurnoCaja())
+        // 1. Buscar el turno (bloqueado, igual que al vender: no se cuela un
+        //    movimiento mientras se cierra la caja)
+        TurnoCaja turno = turnoCajaRepository.bloquear(request.getIdTurnoCaja())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado con ID: " + request.getIdTurnoCaja()));
 
         // 2. Regla de Negocio: Validar que el turno esté ABIERTO
@@ -78,6 +79,13 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
     @Override
     @Transactional(readOnly = true)
     public List<MovimientoCajaResponseDTO> listarPorTurno(Long idTurnoCaja) {
+        TurnoCaja turno = turnoCajaRepository.findById(idTurnoCaja)
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado con ID: " + idTurnoCaja));
+        // Cada uno ve los movimientos de sus turnos; el dueño, los de cualquiera
+        if (!UsuarioActual.esDueno()
+                && !java.util.Objects.equals(turno.getColaborador().getIdtercero(), UsuarioActual.id()))
+            throw new ReglaDeNegocioExeption("Solo puedes ver los movimientos de tus propios turnos de caja.");
+
         return movimientoCajaRepository.findByTurnoCajaIdTurnoCaja(idTurnoCaja).stream()
                 .map(this::mapearAResponse)
                 .collect(Collectors.toList());

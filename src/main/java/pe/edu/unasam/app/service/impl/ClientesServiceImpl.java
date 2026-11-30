@@ -65,8 +65,19 @@ public class ClientesServiceImpl implements ClientesService {
                 .orElseGet(() -> toResponseClientes(crearCliente(idTercero)));
     }
 
+    // Solo lee: un GET no debe crear datos. "Cliente varios" se asegura al
+    // arrancar el backend (ver asegurarClienteVarios / InicioDatos).
     @Override
     public ClientesResponseDTO obtenerClienteVarios() {
+        return personaRepository.findByDni(DNI_CLIENTE_VARIOS)
+                .flatMap(p -> clientesRepository.findById(p.getIdtercero()))
+                .map(this::toResponseClientes)
+                .orElseThrow(() -> new RecursoNoEncontradoExeption(
+                        "No existe el cliente varios: reinicia el backend para crearlo."));
+    }
+
+    @Override
+    public void asegurarClienteVarios() {
         Long idTercero = personaRepository.findByDni(DNI_CLIENTE_VARIOS)
                 .map(Terceros::getIdtercero)
                 .orElseGet(() -> terceroService.crearPersona(PersonasRequestDTO.builder()
@@ -75,10 +86,7 @@ public class ClientesServiceImpl implements ClientesService {
                         .apellidoMa("0")
                         .nombres("VARIOS")
                         .build()).getIdTercero());
-
-        return clientesRepository.findById(idTercero)
-                .map(this::toResponseClientes)
-                .orElseGet(() -> toResponseClientes(crearCliente(idTercero)));
+        if (!clientesRepository.existsById(idTercero)) crearCliente(idTercero);
     }
 
     private Optional<Terceros> buscarTerceroPorDocumento(String doc) {

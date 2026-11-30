@@ -31,4 +31,8 @@ public class TurnoCajaHistorialDTO {
     private BigDecimal montoContado;
     private BigDecimal diferencia;
     private String justificacion;
+    // Ventas que el dueño anuló después del cierre: el cierre guardado no
+    // cambia, pero el cuadre recalculado ya no las cuenta
+    private Long anuladasDespuesDelCierre;
+    private BigDecimal montoAnuladoDespuesDelCierre;
 }

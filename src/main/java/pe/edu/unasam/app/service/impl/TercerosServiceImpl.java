@@ -22,11 +22,11 @@ import pe.edu.unasam.app.entity.Terceros;
 import pe.edu.unasam.app.entity.TipoEntidad;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.repository.*;
 import pe.edu.unasam.app.service.TerceroService;
 
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -133,7 +133,7 @@ public class TercerosServiceImpl implements TerceroService {
 
         if (personasUpdateRequestDTO.getCorreo() != null){
             String nuevoCorreo = vacioANull(personasUpdateRequestDTO.getCorreo());
-            if (nuevoCorreo != null && !Objects.equals(personas.getCorreo(), nuevoCorreo) && tercerosRespository.existsByCorreo(nuevoCorreo))
+            if (nuevoCorreo != null && !nuevoCorreo.equalsIgnoreCase(String.valueOf(personas.getCorreo())) && tercerosRespository.existsByCorreo(nuevoCorreo))
                     throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + nuevoCorreo);
 
             personas.setCorreo(nuevoCorreo);
@@ -141,9 +141,9 @@ public class TercerosServiceImpl implements TerceroService {
 
         if (personasUpdateRequestDTO.getCelular() != null) personas.setCelular(vacioANull(personasUpdateRequestDTO.getCelular()));
         if (personasUpdateRequestDTO.getDireccion() != null) personas.setDireccion(vacioANull(personasUpdateRequestDTO.getDireccion()));
-        if (personasUpdateRequestDTO.getApellidoPa() != null) personas.setApellidoPa(personasUpdateRequestDTO.getApellidoPa());
-        if (personasUpdateRequestDTO.getApellidoMa() != null) personas.setApellidoMa(personasUpdateRequestDTO.getApellidoMa());
-        if (personasUpdateRequestDTO.getNombres() != null) personas.setNombres(personasUpdateRequestDTO.getNombres());
+        if (personasUpdateRequestDTO.getApellidoPa() != null) personas.setApellidoPa(obligatorio(personasUpdateRequestDTO.getApellidoPa(), "El apellido paterno"));
+        if (personasUpdateRequestDTO.getApellidoMa() != null) personas.setApellidoMa(obligatorio(personasUpdateRequestDTO.getApellidoMa(), "El apellido materno"));
+        if (personasUpdateRequestDTO.getNombres() != null) personas.setNombres(obligatorio(personasUpdateRequestDTO.getNombres(), "Los nombres"));
 
         Personas personaActualizada = personaRepository.save(personas);
         return toPersonaResponseDTO(personaActualizada);
@@ -158,7 +158,7 @@ public class TercerosServiceImpl implements TerceroService {
 
         if (empresasUpdateRequestDTO.getCorreo() != null){
             String nuevoCorreo = vacioANull(empresasUpdateRequestDTO.getCorreo());
-            if (nuevoCorreo != null && !Objects.equals(empresas.getCorreo(), nuevoCorreo) && tercerosRespository.existsByCorreo(nuevoCorreo))
+            if (nuevoCorreo != null && !nuevoCorreo.equalsIgnoreCase(String.valueOf(empresas.getCorreo())) && tercerosRespository.existsByCorreo(nuevoCorreo))
                 throw new RecursoDuplicadoExeption("Ya existe un tercero con correo: " + nuevoCorreo);
 
             empresas.setCorreo(nuevoCorreo);
@@ -166,7 +166,7 @@ public class TercerosServiceImpl implements TerceroService {
 
         if (empresasUpdateRequestDTO.getCelular() != null) empresas.setCelular(vacioANull(empresasUpdateRequestDTO.getCelular()));
         if (empresasUpdateRequestDTO.getDireccion() != null) empresas.setDireccion(vacioANull(empresasUpdateRequestDTO.getDireccion()));
-        if (empresasUpdateRequestDTO.getRazonSocial() != null) empresas.setRazonSocial(empresasUpdateRequestDTO.getRazonSocial());
+        if (empresasUpdateRequestDTO.getRazonSocial() != null) empresas.setRazonSocial(obligatorio(empresasUpdateRequestDTO.getRazonSocial(), "La razón social"));
 
         Empresas empresaActualizada = empresasRepository.save(empresas);
         return toEmpresaResponseDTO(empresaActualizada);
@@ -252,6 +252,12 @@ public class TercerosServiceImpl implements TerceroService {
     // (así no choca con la restricción de correo único entre varios clientes sin correo).
     private String vacioANull(String valor) {
         return (valor == null || valor.isBlank()) ? null : valor.trim();
+    }
+
+    // Campo obligatorio que viene en una edición: no puede quedar en blanco
+    private static String obligatorio(String valor, String campo) {
+        if (valor.isBlank()) throw new ReglaDeNegocioExeption(campo + " no puede quedar vacío.");
+        return valor.trim();
     }
 
     private String calcularNombreCompleto(Personas personas){

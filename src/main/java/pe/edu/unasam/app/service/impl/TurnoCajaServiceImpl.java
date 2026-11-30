@@ -17,6 +17,7 @@ import pe.edu.unasam.app.dto.request.TurnoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.TurnoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.TurnoCajaResponseDTO;
 import pe.edu.unasam.app.entity.Caja;
+import pe.edu.unasam.app.util.Estados;
 import pe.edu.unasam.app.entity.Colaboradores;
 import pe.edu.unasam.app.entity.TurnoCaja;
 import pe.edu.unasam.app.repository.CajaRepository;
@@ -62,6 +63,10 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
 
         Caja caja = cajaRepository.findById(request.getIdCaja())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Caja no encontrada"));
+        String estadoCaja = caja.getEstadoCaja() != null ? caja.getEstadoCaja().getEstadoCaja() : null;
+        if (Estados.cajaNoDisponible(estadoCaja))
+            throw new ReglaDeNegocioExeption("La caja " + caja.getNombreCaja() + " está en estado '" + estadoCaja
+                    + "' y no se puede abrir. Cambia su estado en Cajas.");
 
         // El turno es de quien lo abre; solo el dueño puede abrirlo a nombre de otro
         Long idColaborador = UsuarioActual.esDueno() && request.getIdColaborador() != null
@@ -102,13 +107,16 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         List<TurnoCaja> turnos = turnoCajaRepository.cerradosEntre(inicio, fin, idColaborador);
         if (turnos.isEmpty()) return List.of();
 
-        // Ventas de todos los turnos en una sola consulta
-        Map<Long, VentasPorTurno> ventas = ventasRepository
-                .ventasDeTurnos(turnos.stream().map(TurnoCaja::getIdTurnoCaja).toList()).stream()
+        // Ventas de todos los turnos (y las anuladas tras el cierre) en dos consultas
+        List<Long> ids = turnos.stream().map(TurnoCaja::getIdTurnoCaja).toList();
+        Map<Long, VentasPorTurno> ventas = ventasRepository.ventasDeTurnos(ids).stream()
+                .collect(Collectors.toMap(VentasPorTurno::idTurnoCaja, v -> v));
+        Map<Long, VentasPorTurno> anuladasDespues = ventasRepository.anuladasDespuesDelCierre(ids).stream()
                 .collect(Collectors.toMap(VentasPorTurno::idTurnoCaja, v -> v));
 
         return turnos.stream().map(t -> {
             VentasPorTurno v = ventas.get(t.getIdTurnoCaja());
+            VentasPorTurno anuladas = anuladasDespues.get(t.getIdTurnoCaja());
             return TurnoCajaHistorialDTO.builder()
                     .idTurnoCaja(t.getIdTurnoCaja())
                     .apertura(t.getApertura())
@@ -124,6 +132,8 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
                     .montoContado(t.getMontoFinal())
                     .diferencia(t.getDiferenciaArqueo())
                     .justificacion(t.getJustificacion())
+                    .anuladasDespuesDelCierre(anuladas == null ? 0L : anuladas.cantidad())
+                    .montoAnuladoDespuesDelCierre(anuladas == null ? BigDecimal.ZERO : anuladas.total())
                     .build();
         }).toList();
     }
@@ -138,7 +148,9 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     @Override
     @Transactional
     public TurnoCajaResponseDTO actualizar(Long id, TurnoCajaUpdateRequestDTO request) {
-        TurnoCaja turnoExistente = turnoCajaRepository.findById(id)
+        // Bloqueado: espera a que terminen las ventas/movimientos en curso y,
+        // mientras se cierra, no entra ninguno nuevo (el esperado no cambia)
+        TurnoCaja turnoExistente = turnoCajaRepository.bloquear(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Turno de caja no encontrado"));
 
         if (turnoExistente.getCierre() != null) {

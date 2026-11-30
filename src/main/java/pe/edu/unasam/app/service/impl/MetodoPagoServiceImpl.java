@@ -2,6 +2,8 @@ package pe.edu.unasam.app.service.impl;
 
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
+import pe.edu.unasam.app.util.Estados;
 import pe.edu.unasam.app.dto.request.MetodoPagoRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.MetodoPagoUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.MetodoPagoResponseDTO;
@@ -55,6 +57,14 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
                         throw new RecursoDuplicadoExeption("Ya existe otro método de pago con el nombre '" + request.getMetodoPago().trim() + "'.");
                     }
                 });
+
+        // El arqueo reconoce el efectivo por su nombre (lo que entra al cajón):
+        // si "Efectivo" dejara de decir "efectivo", el esperado en caja de
+        // todos los turnos saldría mal
+        if (Estados.normalizar(existente.getMetodoPago()).contains("efectivo")
+                && !Estados.normalizar(request.getMetodoPago()).contains("efectivo"))
+            throw new ReglaDeNegocioExeption("El método de pago en efectivo debe seguir conteniendo la palabra "
+                    + "'Efectivo' en su nombre: el arqueo de caja lo usa para calcular el dinero del cajón.");
 
         existente.setMetodoPago(request.getMetodoPago().trim());
         return mapearAResponse(metodoPagoRepository.save(existente));

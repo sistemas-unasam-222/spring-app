@@ -42,7 +42,9 @@ public class ConsultaDocumentoServiceImpl implements ConsultaDocumentoService {
         fabrica.setConnectTimeout(Duration.ofSeconds(5));
         fabrica.setReadTimeout(Duration.ofSeconds(8));
         this.restClient = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
-        this.token = token;
+        // Un espacio o salto de línea al copiar el token rompía la cabecera
+        // Authorization y daba error 500
+        this.token = token == null ? "" : token.trim();
     }
 
     @Override

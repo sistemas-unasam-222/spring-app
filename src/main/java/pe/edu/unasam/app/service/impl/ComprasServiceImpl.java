@@ -12,6 +12,7 @@ import pe.edu.unasam.app.dto.response.ComprasResponseDTO;
 import pe.edu.unasam.app.dto.response.DetalleCompraResponseDTO;
 import pe.edu.unasam.app.entity.*;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.repository.ComprasRepository;
 import pe.edu.unasam.app.repository.ProductosRepository;
 import pe.edu.unasam.app.repository.ProveedoresRepository;
@@ -55,12 +56,18 @@ public class ComprasServiceImpl implements ComprasService {
         //    venta o compra simultánea no pise el stock que se suma aquí.
         productosRepository.bloquearParaActualizar(
                 dto.getDetalles().stream().map(DetalleCompraRequestDTO::getIdProducto).distinct().toList());
+        List<Integer> stockTrasCadaLinea = new ArrayList<>();
         for (DetalleCompraRequestDTO d : dto.getDetalles()) {
             Productos producto = productosRepository.findById(d.getIdProducto())
                     .orElseThrow(() -> new RecursoNoEncontradoExeption(
                             "Producto no encontrado: " + d.getIdProducto()));
 
-            BigDecimal totalLinea = d.getPrecioUnitario()
+            // El precio se redondea a 2 decimales ANTES de calcular el total
+            // (en la base se guarda con 2): así precio x cantidad = total
+            BigDecimal precioUnitario = d.getPrecioUnitario().setScale(2, RoundingMode.HALF_UP);
+            if (precioUnitario.signum() <= 0)
+                throw new ReglaDeNegocioExeption("El precio de compra debe ser al menos 0.01.");
+            BigDecimal totalLinea = precioUnitario
                     .multiply(BigDecimal.valueOf(d.getCantidad()))
                     .setScale(2, RoundingMode.HALF_UP);
 
@@ -68,7 +75,7 @@ public class ComprasServiceImpl implements ComprasService {
                     .compra(compra)
                     .producto(producto)
                     .cantidad(d.getCantidad())
-                    .precioUnitario(d.getPrecioUnitario())
+                    .precioUnitario(precioUnitario)
                     .total(totalLinea)
                     .build();
 
@@ -76,8 +83,9 @@ public class ComprasServiceImpl implements ComprasService {
             subTotal = subTotal.add(totalLinea);
 
             producto.incrementarStock(d.getCantidad());
-            producto.setPrecioCompra(d.getPrecioUnitario());
+            producto.setPrecioCompra(precioUnitario);
             productosRepository.save(producto);
+            stockTrasCadaLinea.add(producto.getStockActual());
         }
 
         BigDecimal igv = subTotal.multiply(IGV_RATE).setScale(2, RoundingMode.HALF_UP);
@@ -91,9 +99,10 @@ public class ComprasServiceImpl implements ComprasService {
         Compras guardada = comprasRepository.save(compra);
 
         // Kardex: una entrada por cada producto comprado
-        for (DetalleCompras d : guardada.getDetalles()) {
+        for (int i = 0; i < guardada.getDetalles().size(); i++) {
+            DetalleCompras d = guardada.getDetalles().get(i);
             kardexService.registrar(d.getProducto(), MovimientoInventario.COMPRA, d.getCantidad(),
-                    "Compra #" + guardada.getIdcompra(), null, null, guardada.getIdcompra());
+                    stockTrasCadaLinea.get(i), "Compra #" + guardada.getIdcompra(), null, null, guardada.getIdcompra());
         }
         return toResponse(guardada);
     }

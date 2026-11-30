@@ -9,6 +9,7 @@ import pe.edu.unasam.app.dto.response.CargosResponseDTO;
 import pe.edu.unasam.app.entity.Cargos;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.repository.CargosRepository;
 import pe.edu.unasam.app.service.CargosService;
 
@@ -47,9 +48,13 @@ public class CargosServiceImpl implements CargosService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Cargo no encontrado: " + id));
 
         if (dto.getCargo() != null) {
-            if (!c.getCargo().equals(dto.getCargo()) && cargosRepository.existsByCargo(dto.getCargo()))
-                throw new RecursoDuplicadoExeption("Ya existe el cargo: " + dto.getCargo());
-            c.setCargo(dto.getCargo());
+            String cargo = dto.getCargo().trim();
+            if (cargo.isEmpty())
+                throw new ReglaDeNegocioExeption("El nombre del cargo no puede quedar vacío.");
+            // Cambiar solo mayúsculas del propio cargo no es un duplicado
+            if (!c.getCargo().equalsIgnoreCase(cargo) && cargosRepository.existsByCargo(cargo))
+                throw new RecursoDuplicadoExeption("Ya existe el cargo: " + cargo);
+            c.setCargo(cargo);
         }
 
         return toResponse(cargosRepository.save(c));

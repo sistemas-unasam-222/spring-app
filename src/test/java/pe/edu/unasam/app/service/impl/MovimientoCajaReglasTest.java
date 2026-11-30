@@ -46,7 +46,7 @@ class MovimientoCajaReglasTest {
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
         SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
 
-        when(turnos.findById(1L)).thenReturn(Optional.of(TurnoCaja.builder().idTurnoCaja(1L).build()));
+        when(turnos.bloquear(1L)).thenReturn(Optional.of(TurnoCaja.builder().idTurnoCaja(1L).build()));
         when(turnoCajaService.resumen(1L))
                 .thenReturn(TurnoCajaResumenDTO.builder().esperadoEnCaja(new BigDecimal("100.00")).build());
         when(movimientos.save(any())).thenAnswer(i -> i.getArgument(0));

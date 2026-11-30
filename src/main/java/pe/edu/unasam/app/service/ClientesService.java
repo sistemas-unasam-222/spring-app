@@ -17,5 +17,6 @@ public interface ClientesService {
 
     // Cliente genérico para ventas sin DNI; se crea si todavía no existe
     ClientesResponseDTO obtenerClienteVarios();
+    void asegurarClienteVarios(); // lo crea si no existe (se llama al arrancar)
 
 }
