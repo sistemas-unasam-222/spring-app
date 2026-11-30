@@ -17,7 +17,7 @@ public class ComprasRequestDTO {
     @NotNull @Positive
     private Long idProveedor;
 
+    // @NotNull en cada elemento: un detalle vacío ([null]) da 400, no un error 500
     @NotEmpty(message = "Debe incluir al menos un producto")
-    @Valid
-    private List<DetalleCompraRequestDTO> detalles;
+    private List<@NotNull(message = "Hay un producto vacío en la compra") @Valid DetalleCompraRequestDTO> detalles;
 }

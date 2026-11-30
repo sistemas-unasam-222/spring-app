@@ -13,11 +13,14 @@ import pe.edu.unasam.app.entity.Proveedores;
 import pe.edu.unasam.app.entity.Terceros;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
+import pe.edu.unasam.app.repository.ComprasRepository;
 import pe.edu.unasam.app.repository.ProveedoresRepository;
 import pe.edu.unasam.app.repository.TercerosRespository;
 import pe.edu.unasam.app.service.ProveedoresService;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ public class ProveedoresServiceImpl implements ProveedoresService {
 
     private final ProveedoresRepository proveedoresRepository;
     private final TercerosRespository tercerosRespository;
+    private final ComprasRepository comprasRepository;
 
     @Override
     public ProveedoresResponseDTO registrar(ProveedoresRequestDTO proveedoresRequestDTO) {
@@ -40,7 +44,8 @@ public class ProveedoresServiceImpl implements ProveedoresService {
                 .paginaWeb(proveedoresRequestDTO.getPaginaWeb())
                 .build();
 
-        return toResponseProveedores(proveedoresRepository.save(proveedores));
+        // Recién registrado: todavía no tiene compras
+        return toResponseProveedores(proveedoresRepository.save(proveedores), 0);
     }
 
 
@@ -48,13 +53,18 @@ public class ProveedoresServiceImpl implements ProveedoresService {
     public ProveedoresResponseDTO obtener(Long idtercero) {
         Proveedores proveedores = proveedoresRepository.findById(idtercero)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Proveedor no encontrado: " + idtercero));
-        return toResponseProveedores(proveedores);
+        return toResponseProveedores(proveedores, (int) comprasRepository.countByProveedor_Idtercero(idtercero));
 
     }
 
     @Override
     public List<ProveedoresResponseDTO> listar() {
-        return proveedoresRepository.listarConTercero().stream().map(this::toResponseProveedores).toList();
+        // Una sola consulta para contar las compras de todos los proveedores
+        Map<Long, Long> compras = comprasRepository.contarPorProveedor().stream()
+                .collect(Collectors.toMap(f -> (Long) f[0], f -> (Long) f[1]));
+        return proveedoresRepository.listarConTercero().stream()
+                .map(p -> toResponseProveedores(p, compras.getOrDefault(p.getIdtercero(), 0L).intValue()))
+                .toList();
     }
 
     @Override
@@ -64,11 +74,12 @@ public class ProveedoresServiceImpl implements ProveedoresService {
 
         if (proveedorRequestUpdateDTO.getPaginaWeb() != null) proveedores.setPaginaWeb(proveedorRequestUpdateDTO.getPaginaWeb());
 
-        return toResponseProveedores(proveedoresRepository.save(proveedores));
+        return toResponseProveedores(proveedoresRepository.save(proveedores),
+                (int) comprasRepository.countByProveedor_Idtercero(idtercero));
 
     }
 
-    private ProveedoresResponseDTO toResponseProveedores(Proveedores proveedores) {
+    private ProveedoresResponseDTO toResponseProveedores(Proveedores proveedores, int cantidadCompras) {
 
         Terceros terceros = (Terceros) Hibernate.unproxy(proveedores.getTercero());
 
@@ -83,6 +94,7 @@ public class ProveedoresServiceImpl implements ProveedoresService {
                 .correo(terceros.getCorreo())
                 .celular(terceros.getCelular())
                 .paginaWeb(proveedores.getPaginaWeb())
+                .cantidadCompras(cantidadCompras)
                 .build();
 
     }

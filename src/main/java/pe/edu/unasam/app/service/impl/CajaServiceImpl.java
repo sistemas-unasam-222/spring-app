@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.dto.request.CajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.CajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.CajaResponseDTO;
@@ -26,11 +28,11 @@ public class CajaServiceImpl implements CajaService {
     @Transactional
     public CajaResponseDTO crear(CajaRequestDTO request) {
         if (cajaRepository.existsById(request.getIdCaja())) {
-            throw new RuntimeException("La caja con ID '" + request.getIdCaja() + "' ya existe.");
+            throw new RecursoDuplicadoExeption("La caja con ID '" + request.getIdCaja() + "' ya existe.");
         }
 
         EstadoCaja estadoCaja = estadoCajaRepository.findById(request.getIdEstadoCaja())
-                .orElseThrow(() -> new RuntimeException("El estado de caja con ID " + request.getIdEstadoCaja() + " no existe."));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("El estado de caja con ID " + request.getIdEstadoCaja() + " no existe."));
 
         Caja caja = new Caja();
         caja.setIdCaja(request.getIdCaja());
@@ -53,10 +55,10 @@ public class CajaServiceImpl implements CajaService {
     @Transactional
     public CajaResponseDTO actualizar(String id, CajaUpdateRequestDTO request) {
         Caja cajaExistente = cajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Caja no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Caja no encontrada con ID: " + id));
 
         EstadoCaja estadoCaja = estadoCajaRepository.findById(request.getIdEstadoCaja())
-                .orElseThrow(() -> new RuntimeException("El estado de caja con ID " + request.getIdEstadoCaja() + " no existe."));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("El estado de caja con ID " + request.getIdEstadoCaja() + " no existe."));
 
         cajaExistente.setNombreCaja(request.getNombreCaja());
         cajaExistente.setNumero(request.getNumero());

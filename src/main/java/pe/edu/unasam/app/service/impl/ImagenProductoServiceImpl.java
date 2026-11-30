@@ -26,7 +26,6 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.unasam.app.dto.response.ProductosResponseDTO;
-import pe.edu.unasam.app.entity.Productos;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.exeption.ServicioExternoExeption;
@@ -90,12 +89,14 @@ public class ImagenProductoServiceImpl implements ImagenProductoService {
 
     @Override
     public ProductosResponseDTO subirImagen(String idProducto, MultipartFile archivo) {
-        Productos producto = productosRepository.findById(idProducto)
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + idProducto));
+        if (!productosRepository.existsById(idProducto))
+            throw new RecursoNoEncontradoExeption("Producto no encontrado: " + idProducto);
 
         if (archivo == null || archivo.isEmpty())
             throw new ReglaDeNegocioExeption("Selecciona una imagen");
-        if (!TIPOS.contains(archivo.getContentType()))
+        // Sin Content-Type el tipo es null (Set.of(...).contains(null) lanzaría un error 500)
+        String tipo = archivo.getContentType();
+        if (tipo == null || !TIPOS.contains(tipo))
             throw new ReglaDeNegocioExeption("La imagen debe ser JPG, PNG o WebP");
         if (archivo.getSize() > MAX_BYTES)
             throw new ReglaDeNegocioExeption("La imagen no debe pesar más de 5 MB");
@@ -112,8 +113,10 @@ public class ImagenProductoServiceImpl implements ImagenProductoService {
 
         // La URL que devuelve Cloudinary cambia de versión en cada subida,
         // así los navegadores no muestran la foto anterior guardada en caché.
-        producto.setImagenUrl(subirACloudinary(bytes, "productos/" + idProducto));
-        productosRepository.save(producto);
+        // Solo se actualiza la columna imagen_url: guardar el producto entero
+        // (leído antes de esperar a Cloudinary) pisaría el stock de una venta
+        // hecha mientras tanto.
+        productosRepository.actualizarImagen(idProducto, subirACloudinary(bytes, "productos/" + idProducto));
         return productosService.obtener(idProducto);
     }
 

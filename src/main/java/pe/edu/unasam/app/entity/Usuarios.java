@@ -35,4 +35,10 @@ public class Usuarios {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idrol", nullable = false)
     private Roles rol;
+
+    // false = deshabilitado (ya no trabaja aquí): no puede iniciar sesión.
+    // No se borra para conservar su historial.
+    @Builder.Default
+    @Column(name = "activo", nullable = false)
+    private Boolean activo = true;
 }

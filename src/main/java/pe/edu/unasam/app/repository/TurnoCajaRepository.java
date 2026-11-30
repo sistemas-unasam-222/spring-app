@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.repository;
 
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.springframework.data.repository.query.Param;
 import java.util.List;
@@ -19,7 +20,11 @@ public interface TurnoCajaRepository extends JpaRepository<TurnoCaja, Long> {
     @Query("SELECT t FROM TurnoCaja t JOIN FETCH t.caja WHERE t.colaborador.idtercero = :idColaborador AND t.cierre IS NULL")
     Optional<TurnoCaja> turnoAbiertoDe(@Param("idColaborador") Long idColaborador);
 
-    // Turnos con su caja en una sola consulta (evita una consulta por turno)
-    @Query("SELECT t FROM TurnoCaja t JOIN FETCH t.caja ORDER BY t.idTurnoCaja")
-    List<TurnoCaja> listarConCaja();
+    // Turnos cerrados abiertos entre dos momentos, con su caja y responsable en
+    // una sola consulta. idColaborador null = de todos (solo el dueño).
+    @Query("SELECT t FROM TurnoCaja t JOIN FETCH t.caja JOIN FETCH t.colaborador c JOIN FETCH c.tercero "
+            + "WHERE t.cierre IS NOT NULL AND t.apertura >= :desde AND t.apertura < :hasta "
+            + "AND (:idColaborador IS NULL OR c.idtercero = :idColaborador) ORDER BY t.apertura DESC")
+    List<TurnoCaja> cerradosEntre(@Param("desde") OffsetDateTime desde, @Param("hasta") OffsetDateTime hasta,
+                                  @Param("idColaborador") Long idColaborador);
 }

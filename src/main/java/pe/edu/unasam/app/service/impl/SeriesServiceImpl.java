@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,11 +30,11 @@ public class SeriesServiceImpl implements SeriesService {
         String codigoSerie = request.getSerie().trim().toUpperCase();
 
         if (seriesRepository.existsBySerieIgnoreCase(codigoSerie)) {
-            throw new RuntimeException("La serie '" + codigoSerie + "' ya está registrada.");
+            throw new RecursoDuplicadoExeption("La serie '" + codigoSerie + "' ya está registrada.");
         }
 
         TipoComprobante tipoComprobante = tipoComprobanteRepository.findById(request.getIdTipoComprobante())
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + request.getIdTipoComprobante()));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de comprobante no encontrado con ID: " + request.getIdTipoComprobante()));
 
         Series nuevaSerie = Series.builder()
                 .serie(codigoSerie)
@@ -54,19 +56,19 @@ public class SeriesServiceImpl implements SeriesService {
     @Transactional
     public SeriesResponseDTO actualizar(Integer id, SeriesUpdateRequestDTO request) {
         Series existente = seriesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Serie no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Serie no encontrada con ID: " + id));
 
         String codigoSerie = request.getSerie().trim().toUpperCase();
 
         seriesRepository.findBySerieIgnoreCase(codigoSerie)
                 .ifPresent(encontrada -> {
                     if (!encontrada.getIdSerie().equals(id)) {
-                        throw new RuntimeException("Ya existe otro registro con la serie '" + codigoSerie + "'.");
+                        throw new RecursoDuplicadoExeption("Ya existe otro registro con la serie '" + codigoSerie + "'.");
                     }
                 });
 
         TipoComprobante tipoComprobante = tipoComprobanteRepository.findById(request.getIdTipoComprobante())
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + request.getIdTipoComprobante()));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de comprobante no encontrado con ID: " + request.getIdTipoComprobante()));
 
         existente.setSerie(codigoSerie);
         existente.setTipoComprobante(tipoComprobante);

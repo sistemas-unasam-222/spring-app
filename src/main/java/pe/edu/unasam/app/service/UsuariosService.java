@@ -11,4 +11,5 @@ public interface UsuariosService {
     UsuariosResponseDTO obtener(Long idtercero);
     List<UsuariosResponseDTO> listar();
     UsuariosResponseDTO actualizarUrusario(Long idtercero, UsuarioRequestUpdateDTO usuarioRequestUpdateDTO);
+    UsuariosResponseDTO cambiarEstado(Long idtercero, boolean activo); // habilitar / deshabilitar
 }

@@ -48,6 +48,11 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordValida(usuario, request.getPasswd()))
             throw new CredencialesInvalidasExeption("Usuario o contraseña incorrectos");
 
+        // Se avisa solo después de validar la contraseña, para no revelar a
+        // un extraño qué usuarios existen
+        if (!Boolean.TRUE.equals(usuario.getActivo()))
+            throw new CredencialesInvalidasExeption("Tu usuario está deshabilitado. Comunícate con el dueño.");
+
         Instant ahora = Instant.now();
         Instant expira = ahora.plus(Duration.ofHours(horasDeValidez));
         LoginResponseDTO datos = mapear(usuario);

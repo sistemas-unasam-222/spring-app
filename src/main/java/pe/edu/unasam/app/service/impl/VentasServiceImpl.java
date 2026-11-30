@@ -112,7 +112,11 @@ public class VentasServiceImpl implements VentasService {
 
         BigDecimal totalVenta = BigDecimal.ZERO;
 
-        // 5. Procesar cada detalle y descontar stock
+        // 5. Procesar cada detalle y descontar stock. Antes se bloquean los
+        //    productos: otra venta simultánea del mismo producto espera, y al
+        //    leerlo aquí el stock ya es el real (no se vende de más).
+        productoRepository.bloquearParaActualizar(
+                request.getDetalles().stream().map(DetalleVentaRequestDTO::getIdProducto).distinct().toList());
         for (DetalleVentaRequestDTO detReq : request.getDetalles()) {
             Productos producto = productoRepository.findById(detReq.getIdProducto())
                     .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + detReq.getIdProducto()));
@@ -178,6 +182,10 @@ public class VentasServiceImpl implements VentasService {
     @Override
     @Transactional
     public VentaResponseDTO anularVenta(Long id, String motivo) {
+        // Primero se bloquea la venta: una segunda anulación simultánea espera
+        // aquí y, al continuar, ya la encuentra ANULADA (no devuelve stock dos veces)
+        ventasRepository.bloquearParaAnular(id)
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Venta no encontrada con ID: " + id));
         Ventas venta = ventasRepository.buscarConDetalles(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Venta no encontrada con ID: " + id));
 
@@ -199,7 +207,9 @@ public class VentasServiceImpl implements VentasService {
         String motivoLimpio = motivo.trim();
         String referencia = venta.getSerie().getSerie() + "-" + venta.getNumero();
 
-        // Devolver el stock y dejarlo en el kardex
+        // Devolver el stock y dejarlo en el kardex (productos bloqueados, igual que al vender)
+        productoRepository.bloquearParaActualizar(
+                venta.getDetalles().stream().map(d -> d.getProducto().getIdproducto()).distinct().toList());
         for (DetalleVenta d : venta.getDetalles()) {
             Productos producto = d.getProducto();
             producto.setStockActual(producto.getStockActual() + d.getCantidad());

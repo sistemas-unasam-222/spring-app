@@ -96,6 +96,12 @@ public class ContratosServiceImpl implements ContratosService {
         if (dto.getFechaInicio() != null) contrato.setFechaInicio(dto.getFechaInicio());
         if (dto.getFechaFin() != null) contrato.setFechaFin(dto.getFechaFin());
 
+        // Se valida el rango que queda (puede venir solo una de las dos fechas)
+        if (contrato.getFechaInicio() != null && contrato.getFechaFin() != null
+                && contrato.getFechaFin().isBefore(contrato.getFechaInicio()))
+            throw new ReglaDeNegocioExeption("La fecha de fin (" + contrato.getFechaFin()
+                    + ") no puede ser anterior a la de inicio (" + contrato.getFechaInicio() + ").");
+
         // Validar solapamiento con las nuevas fechas (excluyendo el actual)
         if (contratosRepository.existeSolapamiento(
                 contrato.getColaborador().getIdtercero(),
