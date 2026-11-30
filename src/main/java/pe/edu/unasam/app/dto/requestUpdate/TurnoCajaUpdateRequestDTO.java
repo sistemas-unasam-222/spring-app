@@ -1,5 +1,6 @@
 package pe.edu.unasam.app.dto.requestUpdate;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 public class TurnoCajaUpdateRequestDTO {
 
     @NotNull(message = "El monto final físico es obligatorio")
+    @DecimalMin(value = "0.00", message = "El monto contado no puede ser negativo")
     private BigDecimal montoFinal;
 
     // Ya no se confía en lo que envía el front: el backend calcula el monto

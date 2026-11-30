@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unasam.app.dto.request.UsuariosRequestDTO;
+import pe.edu.unasam.app.dto.requestUpdate.UsuarioEstadoRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.UsuarioRequestUpdateDTO;
 import pe.edu.unasam.app.dto.response.UsuariosResponseDTO;
 import pe.edu.unasam.app.service.UsuariosService;
@@ -36,6 +37,14 @@ public class UsuariosController {
             @PathVariable Long id,
             @Valid @RequestBody UsuarioRequestUpdateDTO request) {
         return ResponseEntity.ok(usuariosService.actualizarUrusario(id, request));
+    }
+
+    // Habilitar o deshabilitar (ej: ya no trabaja aquí). Solo el dueño.
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<UsuariosResponseDTO> cambiarEstado(
+            @PathVariable Long id,
+            @Valid @RequestBody UsuarioEstadoRequestDTO request) {
+        return ResponseEntity.ok(usuariosService.cambiarEstado(id, request.getActivo()));
     }
 
 

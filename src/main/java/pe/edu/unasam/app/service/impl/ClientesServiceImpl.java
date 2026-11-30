@@ -100,6 +100,10 @@ public class ClientesServiceImpl implements ClientesService {
         if (r.getApellidoPa() == null || r.getApellidoPa().isBlank()
                 || r.getApellidoMa() == null || r.getApellidoMa().isBlank())
             throw new ReglaDeNegocioExeption("Los apellidos paterno y materno son obligatorios para una persona.");
+        // En personas las columnas son de 45 (los 85 del DTO son para la razón social de una empresa)
+        if (r.getNombres().trim().length() > 45 || r.getApellidoPa().trim().length() > 45
+                || r.getApellidoMa().trim().length() > 45)
+            throw new ReglaDeNegocioExeption("Los nombres y cada apellido pueden tener como máximo 45 caracteres.");
 
         return terceroService.crearPersona(PersonasRequestDTO.builder()
                 .dni(r.getDocumento().trim())

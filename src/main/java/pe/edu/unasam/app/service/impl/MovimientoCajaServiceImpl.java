@@ -12,10 +12,12 @@ import pe.edu.unasam.app.entity.TurnoCaja;
 import pe.edu.unasam.app.repository.MovimientoCajaRepository;
 import pe.edu.unasam.app.repository.TurnoCajaRepository;
 import pe.edu.unasam.app.service.MovimientoCajaService;
+import pe.edu.unasam.app.service.TurnoCajaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,6 +27,7 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
 
     private final MovimientoCajaRepository movimientoCajaRepository;
     private final TurnoCajaRepository turnoCajaRepository;
+    private final TurnoCajaService turnoCajaService;
 
     @Override
     @Transactional
@@ -42,6 +45,17 @@ public class MovimientoCajaServiceImpl implements MovimientoCajaService {
         if (!UsuarioActual.esDueno()
                 && !java.util.Objects.equals(turno.getColaborador().getIdtercero(), UsuarioActual.id())) {
             throw new ReglaDeNegocioExeption("Solo puedes registrar movimientos en tu propio turno de caja.");
+        }
+
+        // Un movimiento de 0 no mueve dinero; un egreso no puede sacar más
+        // efectivo del que hay en el cajón (inicial + ventas en efectivo + movimientos)
+        if (request.getMonto().signum() == 0)
+            throw new ReglaDeNegocioExeption("El monto del movimiento no puede ser 0.");
+        if (request.getMonto().signum() < 0) {
+            BigDecimal enCaja = turnoCajaService.resumen(turno.getIdTurnoCaja()).getEsperadoEnCaja();
+            if (enCaja.add(request.getMonto()).signum() < 0)
+                throw new ReglaDeNegocioExeption("El egreso (" + request.getMonto().negate()
+                        + ") supera el efectivo que hay en caja (" + enCaja + ").");
         }
 
         // 3. Crear el movimiento

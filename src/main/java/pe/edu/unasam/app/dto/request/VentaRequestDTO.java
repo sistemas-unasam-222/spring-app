@@ -36,6 +36,7 @@ public class VentaRequestDTO {
     @DecimalMin(value = "0.00", message = "El monto recibido no puede ser negativo")
     private BigDecimal montoRecibido;
 
+    // @NotNull en cada elemento: un detalle vacío ([null]) da 400, no un error 500
     @NotEmpty(message = "La venta debe incluir al menos un producto")
-    private List<@Valid DetalleVentaRequestDTO> detalles;
+    private List<@NotNull(message = "Hay un producto vacío en la venta") @Valid DetalleVentaRequestDTO> detalles;
 }

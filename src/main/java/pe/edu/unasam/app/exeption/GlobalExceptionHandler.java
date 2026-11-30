@@ -5,11 +5,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +26,7 @@ import pe.edu.unasam.app.dto.ApiErrorResponse;
  * genérico. Así el frontend puede mostrar el mensaje real, por ejemplo
  * "Ya existe un producto con ID: P0000001".
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -78,9 +84,13 @@ public class GlobalExceptionHandler {
         // Se distingue el motivo real (antes todo salía como "relacionado con otros datos")
         String causa = String.valueOf(ex.getMostSpecificCause().getMessage());
         String mensaje;
+        // No se muestran nombres de tablas ni columnas de la base de datos
         if (causa.contains("cannot be null")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Column '([^']+)'").matcher(causa);
-            mensaje = "Falta un dato obligatorio" + (m.find() ? ": " + m.group(1) : "");
+            mensaje = "Falta un dato obligatorio";
+        } else if (causa.contains("Data too long")) {
+            mensaje = "Uno de los datos es más largo de lo permitido";
+        } else if (causa.contains("Check constraint")) {
+            mensaje = "Uno de los datos no tiene un valor permitido";
         } else if (causa.contains("Duplicate entry")) {
             mensaje = "Ya existe un registro con ese valor (dato repetido)";
         } else if (causa.contains("foreign key constraint")) {
@@ -89,6 +99,45 @@ public class GlobalExceptionHandler {
             mensaje = "La base de datos rechazó la operación";
         }
         return respuesta(HttpStatus.CONFLICT, mensaje, req, null);
+    }
+
+    // Texto donde se esperaba un número en la URL (ej: /api/ventas/abc)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> tipoInvalido(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.BAD_REQUEST,
+                "El valor '" + ex.getValue() + "' no es válido para '" + ex.getName() + "'", req, null);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> faltaParametro(MissingServletRequestParameterException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.BAD_REQUEST, "Falta el parámetro '" + ex.getParameterName() + "'", req, null);
+    }
+
+    // Formulario de archivo sin la parte esperada (ej: subir imagen sin "archivo")
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> faltaArchivo(MissingServletRequestPartException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.BAD_REQUEST, "Falta el archivo '" + ex.getRequestPartName() + "'", req, null);
+    }
+
+    // Cualquier otro error. Los propios de Spring MVC (404 de ruta, 405 de
+    // método, 415 de formato...) conservan su código; lo demás es un 500 con
+    // un mensaje genérico (el detalle queda en el log del servidor, no se envía).
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> inesperado(Exception ex, HttpServletRequest req) {
+        if (ex instanceof ErrorResponse er) {
+            HttpStatus estado = HttpStatus.resolve(er.getStatusCode().value());
+            if (estado == null) estado = HttpStatus.BAD_REQUEST;
+            String mensaje = switch (estado) {
+                case NOT_FOUND -> "La ruta solicitada no existe";
+                case METHOD_NOT_ALLOWED -> "Método HTTP no permitido en esta ruta";
+                case UNSUPPORTED_MEDIA_TYPE -> "Formato de datos no soportado";
+                default -> "La solicitud no es válida";
+            };
+            return respuesta(estado, mensaje, req, null);
+        }
+        log.error("Error inesperado en {} {}", req.getMethod(), req.getRequestURI(), ex);
+        return respuesta(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Ocurrió un error inesperado. Intenta de nuevo o avisa al administrador.", req, null);
     }
 
     private ResponseEntity<ApiErrorResponse> respuesta(HttpStatus estado, String mensaje,

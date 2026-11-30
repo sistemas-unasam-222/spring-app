@@ -67,7 +67,9 @@ public class KardexServiceImpl implements KardexService {
     @Override
     @Transactional
     public MovimientoInventarioResponseDTO ajustar(AjusteInventarioRequestDTO request) {
-        Productos producto = productosRepository.findById(request.getIdProducto())
+        // Bloqueado mientras se ajusta: una venta simultánea no pisa el nuevo stock
+        Productos producto = productosRepository.bloquearParaActualizar(List.of(request.getIdProducto())).stream()
+                .findFirst()
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Producto no encontrado: " + request.getIdProducto()));
 
         int cantidad = request.getCantidad();

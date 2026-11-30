@@ -16,6 +16,7 @@ public class UsuariosResponseDTO {
     private String correo;
     private String nombreCompleto;
     private String rol;
+    private Boolean activo;
 
 }
 

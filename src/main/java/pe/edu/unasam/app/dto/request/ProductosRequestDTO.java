@@ -33,6 +33,7 @@ public class ProductosRequestDTO {
     private Integer stockMinimo;
 
     @Builder.Default
+    @PositiveOrZero(message = "El stock inicial no puede ser negativo")
     private Integer stockActual = 0;
 
     @NotNull @Positive

@@ -51,7 +51,10 @@ public class ComprasServiceImpl implements ComprasService {
         BigDecimal subTotal = BigDecimal.ZERO;
         List<DetalleCompras> detalles = new ArrayList<>();
 
-        // 3. Procesar cada detalle
+        // 3. Procesar cada detalle. Los productos se bloquean antes para que una
+        //    venta o compra simultánea no pise el stock que se suma aquí.
+        productosRepository.bloquearParaActualizar(
+                dto.getDetalles().stream().map(DetalleCompraRequestDTO::getIdProducto).distinct().toList());
         for (DetalleCompraRequestDTO d : dto.getDetalles()) {
             Productos producto = productosRepository.findById(d.getIdProducto())
                     .orElseThrow(() -> new RecursoNoEncontradoExeption(

@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +26,7 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
     public TipoComprobanteResponseDTO crear(TipoComprobanteRequestDTO request) {
         String nombreLimpio = request.getTipoComprobante().trim();
         if (tipoComprobanteRepository.existsByTipoComprobanteIgnoreCase(nombreLimpio)) {
-            throw new RuntimeException("El tipo de comprobante '" + nombreLimpio + "' ya existe.");
+            throw new RecursoDuplicadoExeption("El tipo de comprobante '" + nombreLimpio + "' ya existe.");
         }
 
         TipoComprobante entidad = TipoComprobante.builder()
@@ -46,13 +48,13 @@ public class TipoComprobanteServiceImpl implements TipoComprobanteService {
     @Transactional
     public TipoComprobanteResponseDTO actualizar(Integer id, TipoComprobanteUpdateRequestDTO request) {
         TipoComprobante existente = tipoComprobanteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de comprobante no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Tipo de comprobante no encontrado con ID: " + id));
 
         String nombreLimpio = request.getTipoComprobante().trim();
         tipoComprobanteRepository.findByTipoComprobanteIgnoreCase(nombreLimpio)
                 .ifPresent(encontrado -> {
                     if (!encontrado.getIdTipoComprobante().equals(id)) {
-                        throw new RuntimeException("Ya existe otro comprobante con el nombre '" + nombreLimpio + "'.");
+                        throw new RecursoDuplicadoExeption("Ya existe otro comprobante con el nombre '" + nombreLimpio + "'.");
                     }
                 });
 

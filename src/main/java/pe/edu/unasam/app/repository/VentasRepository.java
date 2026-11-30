@@ -3,7 +3,9 @@ package pe.edu.unasam.app.repository;
 import pe.edu.unasam.app.dto.response.TotalesVentasTurno;
 import pe.edu.unasam.app.dto.response.VentasPorMetodoPago;
 import pe.edu.unasam.app.dto.response.VentasPorTurno;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import pe.edu.unasam.app.entity.Ventas;
@@ -60,4 +62,10 @@ public interface VentasRepository extends JpaRepository<Ventas, Long> {
 
     @Query(CONSULTA_VENTA_COMPLETA + "WHERE v.idVenta = :id")
     Optional<Ventas> buscarConDetalles(@Param("id") Long id);
+
+    // Bloquea la venta (SELECT ... FOR UPDATE) para anularla: si llegan dos
+    // anulaciones a la vez (doble clic), la segunda espera y ya la ve ANULADA.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT v FROM Ventas v WHERE v.idVenta = :id")
+    Optional<Ventas> bloquearParaAnular(@Param("id") Long id);
 }

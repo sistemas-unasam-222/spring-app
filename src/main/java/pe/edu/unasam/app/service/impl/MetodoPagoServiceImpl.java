@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.dto.request.MetodoPagoRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.MetodoPagoUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.MetodoPagoResponseDTO;
@@ -22,12 +24,12 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
     @Override
     @Transactional
     public MetodoPagoResponseDTO crear(MetodoPagoRequestDTO request) {
-        if (metodoPagoRepository.existsByMetodoPagoIgnoreCase(request.getMetodoPago())) {
-            throw new RuntimeException("El método de pago '" + request.getMetodoPago() + "' ya existe.");
+        if (metodoPagoRepository.existsByMetodoPagoIgnoreCase(request.getMetodoPago().trim())) {
+            throw new RecursoDuplicadoExeption("El método de pago '" + request.getMetodoPago().trim() + "' ya existe.");
         }
 
         MetodoPago metodoPago = new MetodoPago();
-        metodoPago.setMetodoPago(request.getMetodoPago());
+        metodoPago.setMetodoPago(request.getMetodoPago().trim());
 
         return mapearAResponse(metodoPagoRepository.save(metodoPago));
     }
@@ -44,17 +46,17 @@ public class MetodoPagoServiceImpl implements MetodoPagoService {
     @Transactional
     public MetodoPagoResponseDTO actualizar(Integer id, MetodoPagoUpdateRequestDTO request) {
         MetodoPago existente = metodoPagoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Método de pago no encontrado con ID: " + id));
 
         // Validar que el nuevo nombre no choque con otro registro
-        metodoPagoRepository.findByMetodoPagoIgnoreCase(request.getMetodoPago())
+        metodoPagoRepository.findByMetodoPagoIgnoreCase(request.getMetodoPago().trim())
                 .ifPresent(metodo -> {
                     if (!metodo.getIdMetodoPago().equals(id)) {
-                        throw new RuntimeException("Ya existe otro método de pago con el nombre '" + request.getMetodoPago() + "'.");
+                        throw new RecursoDuplicadoExeption("Ya existe otro método de pago con el nombre '" + request.getMetodoPago().trim() + "'.");
                     }
                 });
 
-        existente.setMetodoPago(request.getMetodoPago());
+        existente.setMetodoPago(request.getMetodoPago().trim());
         return mapearAResponse(metodoPagoRepository.save(existente));
     }
 

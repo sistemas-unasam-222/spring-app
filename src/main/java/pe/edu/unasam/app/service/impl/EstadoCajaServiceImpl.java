@@ -1,5 +1,7 @@
 package pe.edu.unasam.app.service.impl;
 
+import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
+import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.dto.request.EstadoCajaRequestDTO;
 import pe.edu.unasam.app.dto.requestUpdate.EstadoCajaUpdateRequestDTO;
 import pe.edu.unasam.app.dto.response.EstadoCajaResponseDTO;
@@ -22,12 +24,12 @@ public class EstadoCajaServiceImpl implements EstadoCajaService {
     @Override
     @Transactional
     public EstadoCajaResponseDTO crear(EstadoCajaRequestDTO request) {
-        if (estadoCajaRepository.existsByEstadoCajaIgnoreCase(request.getEstadoCaja())) {
-            throw new RuntimeException("El estado de caja '" + request.getEstadoCaja() + "' ya existe.");
+        if (estadoCajaRepository.existsByEstadoCajaIgnoreCase(request.getEstadoCaja().trim())) {
+            throw new RecursoDuplicadoExeption("El estado de caja '" + request.getEstadoCaja().trim() + "' ya existe.");
         }
 
         EstadoCaja estadoCaja = new EstadoCaja();
-        estadoCaja.setEstadoCaja(request.getEstadoCaja());
+        estadoCaja.setEstadoCaja(request.getEstadoCaja().trim());
 
         EstadoCaja guardado = estadoCajaRepository.save(estadoCaja);
         return mapearAResponse(guardado);
@@ -45,17 +47,17 @@ public class EstadoCajaServiceImpl implements EstadoCajaService {
     @Transactional
     public EstadoCajaResponseDTO actualizar(Long id, EstadoCajaUpdateRequestDTO request) {
         EstadoCaja existente = estadoCajaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Estado de caja no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoExeption("Estado de caja no encontrado con ID: " + id));
 
         // Validar que no se duplique con otro estado existente
-        estadoCajaRepository.findByEstadoCajaIgnoreCase(request.getEstadoCaja())
+        estadoCajaRepository.findByEstadoCajaIgnoreCase(request.getEstadoCaja().trim())
                 .ifPresent(estado -> {
                     if (!estado.getIdEstadoCaja().equals(id)) {
-                        throw new RuntimeException("Ya existe otro estado de caja con el nombre '" + request.getEstadoCaja() + "'.");
+                        throw new RecursoDuplicadoExeption("Ya existe otro estado de caja con el nombre '" + request.getEstadoCaja().trim() + "'.");
                     }
                 });
 
-        existente.setEstadoCaja(request.getEstadoCaja());
+        existente.setEstadoCaja(request.getEstadoCaja().trim());
         EstadoCaja actualizado = estadoCajaRepository.save(existente);
 
         return mapearAResponse(actualizado);

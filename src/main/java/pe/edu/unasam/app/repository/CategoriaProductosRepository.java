@@ -8,4 +8,5 @@ import pe.edu.unasam.app.entity.CategoriaProductos;
 @Repository
 public interface CategoriaProductosRepository  extends JpaRepository<CategoriaProductos, Integer> {
 
+    boolean existsByCategoriaProductoIgnoreCase(String categoriaProducto);
 }

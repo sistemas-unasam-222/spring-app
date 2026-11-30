@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -19,6 +22,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import pe.edu.unasam.app.repository.UsuariosRespository;
 import org.springframework.security.web.SecurityFilterChain;
 
 import javax.crypto.SecretKey;
@@ -41,7 +46,9 @@ public class SecurityConfig {
     private static final String DUENO = "DUENO";
 
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, UsuariosRespository usuariosRespository) throws Exception {
+        // Después de validar el token: corta las sesiones de usuarios deshabilitados
+        http.addFilterAfter(new FiltroUsuarioActivo(usuariosRespository), BearerTokenAuthenticationFilter.class);
         http
                 // API sin sesión ni cookies: CSRF no aplica
                 .csrf(AbstractHttpConfigurer::disable)
@@ -83,9 +90,22 @@ public class SecurityConfig {
                         //      la lista de productos con precio de compra,
                         //      cambios en productos y catálogos...): solo el dueño
                         .anyRequest().hasRole(DUENO))
-                .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorDeRoles())));
+                // 401 (sin token o token inválido/vencido) y 403 (sin permiso) con cuerpo JSON
+                .exceptionHandling(e -> e.authenticationEntryPoint(SIN_SESION).accessDeniedHandler(SIN_PERMISO))
+                .oauth2ResourceServer(o -> o
+                        .authenticationEntryPoint(SIN_SESION)
+                        .accessDeniedHandler(SIN_PERMISO)
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorDeRoles())));
         return http.build();
     }
+
+    private static final AuthenticationEntryPoint SIN_SESION = (req, res, ex) ->
+            RespuestaErrorSeguridad.escribir(req, res, HttpStatus.UNAUTHORIZED,
+                    "Tu sesión expiró o no iniciaste sesión. Vuelve a iniciar sesión.");
+
+    private static final AccessDeniedHandler SIN_PERMISO = (req, res, ex) ->
+            RespuestaErrorSeguridad.escribir(req, res, HttpStatus.FORBIDDEN,
+                    "No tienes permiso para realizar esta acción.");
 
     // El claim "rol" del token (DUENO, CAJERO...) se convierte en ROLE_DUENO, etc.
     private JwtAuthenticationConverter convertidorDeRoles() {
