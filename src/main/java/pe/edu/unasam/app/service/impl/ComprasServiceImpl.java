@@ -33,7 +33,9 @@ public class ComprasServiceImpl implements ComprasService {
     private final ProveedoresRepository proveedoresRepository;
     private final KardexService kardexService;
 
-    private static final BigDecimal IGV_RATE = new BigDecimal("0.18");
+    // Los precios de compra YA incluyen el IGV (como en las ventas): el total
+    // es la suma de las líneas y el IGV se separa de él (total / 1.18)
+    private static final BigDecimal FACTOR_IGV = new BigDecimal("1.18");
 
     @Override
     public ComprasResponseDTO registrar(ComprasRequestDTO dto) {
@@ -49,7 +51,7 @@ public class ComprasServiceImpl implements ComprasService {
                 .proveedor(proveedor)
                 .build();
 
-        BigDecimal subTotal = BigDecimal.ZERO;
+        BigDecimal total = BigDecimal.ZERO;
         List<DetalleCompras> detalles = new ArrayList<>();
 
         // 3. Procesar cada detalle. Los productos se bloquean antes para que una
@@ -80,7 +82,7 @@ public class ComprasServiceImpl implements ComprasService {
                     .build();
 
             detalles.add(detalle);
-            subTotal = subTotal.add(totalLinea);
+            total = total.add(totalLinea);
 
             producto.incrementarStock(d.getCantidad());
             producto.setPrecioCompra(precioUnitario);
@@ -88,8 +90,9 @@ public class ComprasServiceImpl implements ComprasService {
             stockTrasCadaLinea.add(producto.getStockActual());
         }
 
-        BigDecimal igv = subTotal.multiply(IGV_RATE).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal total = subTotal.add(igv);
+        // Igual que en ventas: subtotal = total / 1.18, IGV = total - subtotal
+        BigDecimal subTotal = total.divide(FACTOR_IGV, 2, RoundingMode.HALF_UP);
+        BigDecimal igv = total.subtract(subTotal);
 
         compra.setSubTotal(subTotal);
         compra.setIgv(igv);

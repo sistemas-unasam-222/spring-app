@@ -21,6 +21,7 @@ import pe.edu.unasam.app.util.Estados;
 import pe.edu.unasam.app.entity.Colaboradores;
 import pe.edu.unasam.app.entity.TurnoCaja;
 import pe.edu.unasam.app.repository.CajaRepository;
+import pe.edu.unasam.app.repository.EstadoCajaRepository;
 import pe.edu.unasam.app.repository.ColaboradoresRepository;
 import pe.edu.unasam.app.repository.TurnoCajaRepository;
 import pe.edu.unasam.app.service.TurnoCajaService;
@@ -52,6 +53,35 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
     private final ColaboradoresRepository colaboradoresRepository;
     private final VentasRepository ventasRepository;
     private final MovimientoCajaRepository movimientoCajaRepository;
+    private final EstadoCajaRepository estadoCajaRepository;
+
+    // La caja muestra si está en uso: "Activo" mientras tiene un turno abierto
+    // y "Cerrado" al cerrarlo (nombres del catálogo Estado de caja)
+    private static final String ESTADO_CAJA_ABIERTA = "Activo";
+    private static final String ESTADO_CAJA_CERRADA = "Cerrado";
+
+    // Si el estado no existe en el catálogo, la caja queda como estaba
+    private void marcarEstadoCaja(Caja caja, String estado) {
+        estadoCajaRepository.findByEstadoCajaIgnoreCase(estado).ifPresent(caja::setEstadoCaja);
+    }
+
+    // Corrige cajas cuyo estado no coincide con sus turnos (por ejemplo, un
+    // turno abierto antes de que el estado se actualizara solo): con turno
+    // abierto -> "Activo"; "Activo" sin turno abierto -> "Cerrado". Los
+    // estados Inactiva/Mantenimiento no se tocan.
+    @Override
+    @Transactional
+    public void sincronizarEstadoCajas() {
+        for (Caja caja : cajaRepository.findAll()) {
+            String actual = caja.getEstadoCaja() != null ? caja.getEstadoCaja().getEstadoCaja() : "";
+            boolean conTurnoAbierto = turnoCajaRepository.existsByCajaIdCajaAndCierreIsNull(caja.getIdCaja());
+            if (conTurnoAbierto && !ESTADO_CAJA_ABIERTA.equalsIgnoreCase(actual)) {
+                marcarEstadoCaja(caja, ESTADO_CAJA_ABIERTA);
+            } else if (!conTurnoAbierto && ESTADO_CAJA_ABIERTA.equalsIgnoreCase(actual)) {
+                marcarEstadoCaja(caja, ESTADO_CAJA_CERRADA);
+            }
+        }
+    }
 
     @Override
     @Transactional
@@ -85,6 +115,7 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         TurnoCaja turno = new TurnoCaja();
         turno.setMontoInicial(request.getMontoInicial());
         turno.setCaja(caja);
+        marcarEstadoCaja(caja, ESTADO_CAJA_ABIERTA);
         turno.setColaborador(colaborador);
         // 'apertura' se setea automáticamente con @PrePersist
 
@@ -174,6 +205,7 @@ public class TurnoCajaServiceImpl implements TurnoCajaService {
         }
 
         turnoExistente.setCierre(OffsetDateTime.now()); // Registramos el momento exacto del cierre
+        marcarEstadoCaja(turnoExistente.getCaja(), ESTADO_CAJA_CERRADA);
         turnoExistente.setMontoFinal(request.getMontoFinal());
         turnoExistente.setMontoFinalSistema(esperado);
         turnoExistente.setDiferenciaArqueo(diferencia);
