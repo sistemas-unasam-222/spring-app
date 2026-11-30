@@ -1,0 +1,15 @@
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  backend:
+    build:
+      target: build
+    command: ["mvn", "-B", "spring-boot:run"]
+    environment:
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+    volumes:
+      - ./src:/workspace/src
+      - ./pom.xml:/workspace/pom.xml
+      - ~/.m2:/root/.m2
+    ports:
+      - "8080:8080"
+      - "5005:5005"

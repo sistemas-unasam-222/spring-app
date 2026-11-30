@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: unasam-app-backend:latest
+    container_name: unasam-app-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Base de datos (Railway u otro MySQL)
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      # Token de Decolecta (RENIEC/SUNAT)
+      DECOLECTA_TOKEN: ${DECOLECTA_TOKEN:-}
+      # Cloudinary (fotos de productos)
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+      # Secreto JWT (mínimo 32 caracteres)
+      JWT_SECRET: ${JWT_SECRET:-}
+      # Opciones de la JVM
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -XX:+UseG1GC}
