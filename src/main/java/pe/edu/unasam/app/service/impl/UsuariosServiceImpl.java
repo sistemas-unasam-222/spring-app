@@ -13,7 +13,6 @@ import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.config.UsuarioActual;
-import pe.edu.unasam.app.repository.RolesRepository;
 import pe.edu.unasam.app.repository.TercerosRespository;
 import pe.edu.unasam.app.repository.UsuariosRespository;
 import pe.edu.unasam.app.service.UsuariosService;
@@ -27,8 +26,8 @@ public class UsuariosServiceImpl implements UsuariosService {
 
     private final UsuariosRespository usuariosRespository;
     private final TercerosRespository tercerosRespository;
-    private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ReglasContrato reglasContrato;
 
     @Override
     public UsuariosResponseDTO registrarUsuario(UsuariosRequestDTO usuariosRequestDTO) {
@@ -38,11 +37,20 @@ public class UsuariosServiceImpl implements UsuariosService {
         if (usuariosRespository.existsByUsuario(usuariosRequestDTO.getUsuario()))
             throw new RecursoDuplicadoExeption("El nombre de usuario ya existe: " + usuariosRequestDTO.getUsuario());
 
+        // El rol no se elige: sale del cargo de su contrato (Colaboradores)
+        Contratos contrato = reglasContrato.contratoActual(usuariosRequestDTO.getIdtercero())
+                .orElseThrow(() -> new ReglaDeNegocioExeption(
+                        "Este colaborador no tiene contrato: regístralo primero en Colaboradores."));
+        String codigoRol = ReglasContrato.rolDelCargo(contrato.getCargo());
+        if (codigoRol == null)
+            throw new ReglaDeNegocioExeption("El cargo '" + contrato.getCargo().getCargo()
+                    + "' no da acceso al sistema: solo Cajero y Vendedor pueden tener usuario.");
+        if ("DUENO".equals(codigoRol))
+            throw new ReglaDeNegocioExeption(SOLO_UN_DUENO);
+        Roles roles = reglasContrato.rolPorCodigo(codigoRol);
+
         Terceros terceros = tercerosRespository.findById(usuariosRequestDTO.getIdtercero())
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Tercero no encontrado: " + usuariosRequestDTO.getIdtercero()));
-
-        Roles roles = rolesRepository.findById(usuariosRequestDTO.getIdrol().longValue())
-                .orElseThrow(() -> new RecursoNoEncontradoExeption("Rol no encontrado: " + usuariosRequestDTO.getIdrol()));
 
         Usuarios usuarios = Usuarios.builder()
                 .tercero(terceros)
@@ -75,15 +83,8 @@ public class UsuariosServiceImpl implements UsuariosService {
 
         if (usuarioRequestUpdateDTO.getPasswd() != null) usuarios.setPasswd(encriptarPassword(usuarioRequestUpdateDTO.getPasswd()));
 
-        if (usuarioRequestUpdateDTO.getIdrol() != null) {
-            Roles rol = rolesRepository.findById(usuarioRequestUpdateDTO.getIdrol().longValue())
-                    .orElseThrow(() -> new RecursoNoEncontradoExeption("Rol no encontrado: " + usuarioRequestUpdateDTO.getIdrol()));
-            // Quitarle el rol Dueño al único Dueño habilitado dejaría el sistema sin administrador
-            boolean dejaDeSerDueno = esDueno(usuarios) && !"DUENO".equals(AuthServiceImpl.codigoRol(rol.getRol()));
-            if (dejaDeSerDueno && Boolean.TRUE.equals(usuarios.getActivo()) && duenosActivos() <= 1)
-                throw new ReglaDeNegocioExeption("No se puede quitar el rol Dueño al único usuario Dueño habilitado.");
-            usuarios.setRol(rol);
-        }
+        // El rol ya no se cambia aquí: sale del cargo del colaborador y se
+        // actualiza solo al cambiar su contrato en Colaboradores
 
         return toResponseUsuarios(usuariosRespository.save(usuarios));
     }
@@ -107,6 +108,21 @@ public class UsuariosServiceImpl implements UsuariosService {
 
         usuario.setActivo(activo);
         return toResponseUsuarios(usuariosRespository.save(usuario));
+    }
+
+    private static final String SOLO_UN_DUENO =
+            "El rol Dueño es solo del dueño del negocio: no se puede asignar a otro usuario.";
+
+    // Si puede entrar al sistema y por qué no: Deshabilitado (a mano), o el
+    // estado de su contrato (Finalizado, Despedido, Renunciado, Sin contrato).
+    // El Dueño no depende de un contrato.
+    private String estadoAcceso(Usuarios usuario) {
+        if (!Boolean.TRUE.equals(usuario.getActivo())) return "Deshabilitado";
+        if (esDueno(usuario)) return "Habilitado";
+        return reglasContrato.contratoActual(usuario.getIdtercero())
+                .map(ReglasContrato::estadoEfectivo)
+                .map(e -> ReglasContrato.ACTIVO.equals(e) ? "Habilitado" : e)
+                .orElse("Sin contrato");
     }
 
     private static boolean esDueno(Usuarios usuario) {
@@ -137,6 +153,7 @@ public class UsuariosServiceImpl implements UsuariosService {
                 .nombreCompleto(nombreCompleto)
                 .rol(usuarios.getRol() != null ? usuarios.getRol().getRol() : null)
                 .activo(usuarios.getActivo())
+                .estadoAcceso(estadoAcceso(usuarios))
                 .build();
     }
 

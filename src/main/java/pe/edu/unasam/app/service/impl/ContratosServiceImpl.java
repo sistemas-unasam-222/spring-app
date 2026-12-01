@@ -13,10 +13,8 @@ import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
 import pe.edu.unasam.app.repository.CargosRepository;
 import pe.edu.unasam.app.repository.ColaboradoresRepository;
 import pe.edu.unasam.app.repository.ContratosRepository;
-import pe.edu.unasam.app.repository.EstadoContratoRepository;
 import pe.edu.unasam.app.service.ContratosService;
 
-import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
 
@@ -26,11 +24,9 @@ import java.util.List;
 public class ContratosServiceImpl implements ContratosService {
 
     private final ContratosRepository contratosRepository;
-    private final EstadoContratoRepository estadoContratoRepository;
     private final CargosRepository cargosRepository;
     private final ColaboradoresRepository colaboradoresRepository;
-
-    private static final int ID_ESTADO_ACTIVO = 1;
+    private final ReglasContrato reglasContrato;
 
     @Override
     public ContratosResponseDTO registrar(ContratosRequestDTO dto) {
@@ -44,11 +40,6 @@ public class ContratosServiceImpl implements ContratosService {
                 .orElseThrow(() -> new RecursoNoEncontradoExeption(
                         "Cargo no encontrado con id: " + dto.getIdCargo()));
 
-        // 3. Validar estado
-        EstadoContrato estado = estadoContratoRepository.findById(dto.getIdEstadoContrato())
-                .orElseThrow(() -> new RecursoNoEncontradoExeption(
-                        "Estado de contrato no encontrado con id: " + dto.getIdEstadoContrato()));
-
         // 4. Regla: no permitir solapamiento de fechas
         if (contratosRepository.existeSolapamiento(
                 dto.getIdColaborador(), dto.getFechaInicio(), dto.getFechaFin(), -1L)) {
@@ -56,16 +47,19 @@ public class ContratosServiceImpl implements ContratosService {
                     "El colaborador ya tiene un contrato que se solapa con esas fechas");
         }
 
-        // 5. Construir y guardar
+        // 5. Construir: el estado sale de las fechas (o Despedido/Renunciado si lo piden)
         Contratos contrato = Contratos.builder()
                 .fechaInicio(dto.getFechaInicio())
                 .fechaFin(dto.getFechaFin())
-                .estadoContrato(estado)
                 .cargo(cargo)
                 .colaborador(colaborador)
                 .build();
+        reglasContrato.aplicarEstado(contrato, dto.getIdEstadoContrato());
 
-        return toResponse(contratosRepository.save(contrato));
+        Contratos guardado = contratosRepository.save(contrato);
+        // El contrato nuevo es el más reciente: su cargo define el rol del usuario
+        reglasContrato.sincronizarRolUsuario(colaborador.getIdtercero(), cargo);
+        return toResponse(guardado);
     }
 
 
@@ -112,13 +106,6 @@ public class ContratosServiceImpl implements ContratosService {
                     "Las fechas se solapan con otro contrato del mismo colaborador");
         }
 
-        if (dto.getIdEstadoContrato() != null) {
-            EstadoContrato estado = estadoContratoRepository.findById(dto.getIdEstadoContrato())
-                    .orElseThrow(() -> new RecursoNoEncontradoExeption(
-                            "Estado no encontrado: " + dto.getIdEstadoContrato()));
-            contrato.setEstadoContrato(estado);
-        }
-
         if (dto.getIdCargo() != null) {
             Cargos cargo = cargosRepository.findById(dto.getIdCargo())
                     .orElseThrow(() -> new RecursoNoEncontradoExeption(
@@ -126,7 +113,17 @@ public class ContratosServiceImpl implements ContratosService {
             contrato.setCargo(cargo);
         }
 
-        return toResponse(contratosRepository.save(contrato));
+        // Estado: Despedido/Renunciado si lo piden (cierra el contrato hoy);
+        // si no, Activo o Finalizado según las fechas
+        reglasContrato.aplicarEstado(contrato, dto.getIdEstadoContrato());
+
+        Contratos guardado = contratosRepository.save(contrato);
+        // Si es el contrato más reciente, su cargo define el rol del usuario
+        Long idColaborador = contrato.getColaborador().getIdtercero();
+        boolean esActual = reglasContrato.contratoActual(idColaborador)
+                .map(c -> c.getIdContrato().equals(idcontrato)).orElse(false);
+        if (esActual) reglasContrato.sincronizarRolUsuario(idColaborador, contrato.getCargo());
+        return toResponse(guardado);
     }
 
 
@@ -145,18 +142,15 @@ public class ContratosServiceImpl implements ContratosService {
                 ? (int) Period.between(c.getFechaInicio(), c.getFechaFin()).toTotalMonths()
                 : null;
 
-        Boolean vigente = c.getFechaInicio() != null
-                && c.getFechaFin() != null
-                && !LocalDate.now().isBefore(c.getFechaInicio())
-                && !LocalDate.now().isAfter(c.getFechaFin())
-                && c.getEstadoContrato() != null
-                && c.getEstadoContrato().getIdEstadoContrato() == ID_ESTADO_ACTIVO;
+        // Estado real de hoy (Activo/Finalizado por fechas, o Despedido/Renunciado)
+        String estado = ReglasContrato.estadoEfectivo(c);
+        Boolean vigente = ReglasContrato.ACTIVO.equals(estado);
 
         return ContratosResponseDTO.builder()
                 .idcontrato(c.getIdContrato())
                 .fechaInicio(c.getFechaInicio())
                 .fechaFin(c.getFechaFin())
-                .estadoContrato(c.getEstadoContrato() != null ? c.getEstadoContrato().getEstadoContrato() : null)
+                .estadoContrato(estado)
                 .idEstadoContrato(c.getEstadoContrato() != null ? c.getEstadoContrato().getIdEstadoContrato() : null)
                 .cargo(c.getCargo() != null ? c.getCargo().getCargo() : null)
                 .idCargo(c.getCargo() != null ? c.getCargo().getIdCargo() : null)

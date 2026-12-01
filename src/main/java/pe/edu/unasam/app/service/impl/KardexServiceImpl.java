@@ -28,6 +28,7 @@ public class KardexServiceImpl implements KardexService {
     private final MovimientoInventarioRepository movimientoRepository;
     private final ProductosRepository productosRepository;
     private final UsuariosRespository usuariosRespository;
+    private final EstadoPorStock estadoPorStock;
 
     @Override
     @Transactional
@@ -90,6 +91,7 @@ public class KardexServiceImpl implements KardexService {
                     + nuevoStock + ". Stock actual: " + producto.getStockActual() + ".");
 
         producto.setStockActual(nuevoStock);
+        estadoPorStock.actualizar(producto); // "Agotado" / "Disponible" según el nuevo stock
         productosRepository.save(producto);
 
         MovimientoInventario movimiento = movimientoRepository.save(MovimientoInventario.builder()

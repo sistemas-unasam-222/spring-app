@@ -10,6 +10,7 @@ import pe.edu.unasam.app.entity.Cargos;
 import pe.edu.unasam.app.exeption.RecursoDuplicadoExeption;
 import pe.edu.unasam.app.exeption.RecursoNoEncontradoExeption;
 import pe.edu.unasam.app.exeption.ReglaDeNegocioExeption;
+import pe.edu.unasam.app.util.Estados;
 import pe.edu.unasam.app.repository.CargosRepository;
 import pe.edu.unasam.app.service.CargosService;
 
@@ -46,6 +47,10 @@ public class CargosServiceImpl implements CargosService {
     public CargosResponseDTO actualizar(Integer id, CargosUpdateRequestDTO dto) {
         Cargos c = cargosRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoExeption("Cargo no encontrado: " + id));
+
+        // El cargo del dueño del negocio es fijo: no se edita
+        if (Estados.normalizar(c.getCargo()).equals("dueno"))
+            throw new ReglaDeNegocioExeption("El cargo Dueño no se puede editar.");
 
         if (dto.getCargo() != null) {
             String cargo = dto.getCargo().trim();

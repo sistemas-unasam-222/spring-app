@@ -23,6 +23,9 @@ public interface ContratosRepository extends JpaRepository<Contratos, Long> {
     @Query(CONSULTA_CONTRATO + "WHERE col.idtercero = :idColaborador")
     List<Contratos> listarDeColaborador(@Param("idColaborador") Long idColaborador);
 
+    // Contrato más reciente del colaborador (el que define su cargo y su estado)
+    java.util.Optional<Contratos> findFirstByColaborador_IdterceroOrderByIdContratoDesc(Long idColaborador);
+
 
     /**
      * Verifica si el colaborador ya tiene un contrato ACTIVO.

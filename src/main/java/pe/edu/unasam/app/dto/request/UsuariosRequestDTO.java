@@ -24,7 +24,7 @@ public class UsuariosRequestDTO {
     @Size(min = 6, max = 100, message = "La contraseña debe tener entre 6 y 100 caracteres")
     private String passwd;
 
-    @NotNull(message = "El rol es obligatorio")
+    // Ya no se usa: el rol sale del cargo del contrato del colaborador
     @Positive
     private Integer idrol;
 

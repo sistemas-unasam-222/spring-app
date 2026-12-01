@@ -17,6 +17,8 @@ public class UsuariosResponseDTO {
     private String nombreCompleto;
     private String rol;
     private Boolean activo;
+    // Habilitado, Deshabilitado, Finalizado, Despedido, Renunciado o Sin contrato
+    private String estadoAcceso;
 
 }
 

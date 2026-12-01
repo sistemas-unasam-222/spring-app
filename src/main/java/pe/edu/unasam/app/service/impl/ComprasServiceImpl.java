@@ -32,6 +32,7 @@ public class ComprasServiceImpl implements ComprasService {
     private final ProductosRepository productosRepository;
     private final ProveedoresRepository proveedoresRepository;
     private final KardexService kardexService;
+    private final EstadoPorStock estadoPorStock;
 
     // Los precios de compra YA incluyen el IGV (como en las ventas): el total
     // es la suma de las líneas y el IGV se separa de él (total / 1.18)
@@ -86,6 +87,7 @@ public class ComprasServiceImpl implements ComprasService {
 
             producto.incrementarStock(d.getCantidad());
             producto.setPrecioCompra(precioUnitario);
+            estadoPorStock.actualizar(producto); // si estaba "Agotado" vuelve a "Disponible"
             productosRepository.save(producto);
             stockTrasCadaLinea.add(producto.getStockActual());
         }

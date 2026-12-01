@@ -34,7 +34,8 @@ class CompraIgvIncluidoTest {
         ComprasRepository compras = mock(ComprasRepository.class);
         ProductosRepository productos = mock(ProductosRepository.class);
         ProveedoresRepository proveedores = mock(ProveedoresRepository.class);
-        ComprasServiceImpl servicio = new ComprasServiceImpl(compras, productos, proveedores, mock(KardexService.class));
+        ComprasServiceImpl servicio = new ComprasServiceImpl(compras, productos, proveedores, mock(KardexService.class),
+                mock(EstadoPorStock.class));
 
         Proveedores proveedor = Proveedores.builder().idtercero(1L)
                 .tercero(Empresas.builder().razonSocial("Proveedor").build()).build();

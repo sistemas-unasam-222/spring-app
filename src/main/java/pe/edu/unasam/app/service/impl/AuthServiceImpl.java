@@ -38,9 +38,8 @@ public class AuthServiceImpl implements AuthService {
 
     // Exigir contrato vigente (activo y con la fecha de hoy dentro del rango)
     // para que cajeros y vendedores inicien sesión. El dueño nunca lo necesita.
-    // Apagado por defecto: encenderlo (APP_LOGIN_EXIGIR_CONTRATO=true) recién
-    // cuando todo el personal tenga su contrato registrado.
-    @Value("${app.login.exigir-contrato:false}")
+    // Encendido por defecto; se apaga con APP_LOGIN_EXIGIR_CONTRATO=false.
+    @Value("${app.login.exigir-contrato:true}")
     private boolean exigirContrato;
 
     @Value("${app.jwt.horas:12}")

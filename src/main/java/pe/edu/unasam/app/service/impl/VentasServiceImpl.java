@@ -37,6 +37,7 @@ public class VentasServiceImpl implements VentasService {
     private final MetodoPagoRepository metodoPagoRepository;
     private final UsuariosRespository usuariosRespository;
     private final KardexService kardexService;
+    private final EstadoPorStock estadoPorStock;
 
     /**
      * Regla de negocio del cliente según el comprobante:
@@ -137,6 +138,7 @@ public class VentasServiceImpl implements VentasService {
 
             // Descontar stock (y anotar cómo queda tras ESTA línea, para el kardex)
             producto.setStockActual(producto.getStockActual() - detReq.getCantidad());
+            estadoPorStock.actualizar(producto); // a 0 queda "Agotado"
             productoRepository.save(producto);
             stockTrasCadaLinea.add(producto.getStockActual());
 
@@ -228,6 +230,7 @@ public class VentasServiceImpl implements VentasService {
         for (DetalleVenta d : venta.getDetalles()) {
             Productos producto = d.getProducto();
             producto.setStockActual(producto.getStockActual() + d.getCantidad());
+            estadoPorStock.actualizar(producto); // si estaba "Agotado" vuelve a "Disponible"
             productoRepository.save(producto);
             // Aquí el kardex se registra línea por línea: el stock ya es el de esta línea
             kardexService.registrar(producto, MovimientoInventario.ANULACION_VENTA, d.getCantidad(),

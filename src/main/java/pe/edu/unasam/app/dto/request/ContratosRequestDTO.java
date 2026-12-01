@@ -20,7 +20,8 @@ public class ContratosRequestDTO {
     @NotNull(message = "La fecha de fin es obligatoria")
     private LocalDate fechaFin;
 
-    @NotNull(message = "El estado del contrato es obligatorio")
+    // Opcional: sin estado, el backend lo calcula por las fechas (Activo /
+    // Finalizado). Solo se envía para Despedido o Renunciado.
     @Positive
     private Integer idEstadoContrato;
 
